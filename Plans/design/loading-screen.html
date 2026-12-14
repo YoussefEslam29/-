@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>صُنّاع السعادة — شاشة التحميل</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Tajawal:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* The idea: steam rises from the pot, becomes a heart, and the heart is one of her chocolates. */
+
+  :root {
+    --bg: #FBF6EC; --line: #8A6A1F; --choc: #4A2C1D; --drizzle: #E7C46A;
+    --text: #2B1B14; --muted: #6E5A4B;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #2B1B14; --line: #C9A24B; --choc: #6B3F28; --text: #FBF6EC; --muted: #CDBBA8; }
+  }
+  :root[data-theme="light"] { --bg: #FBF6EC; --line: #8A6A1F; --choc: #4A2C1D; --text: #2B1B14; --muted: #6E5A4B; }
+  :root[data-theme="dark"]  { --bg: #2B1B14; --line: #C9A24B; --choc: #6B3F28; --text: #FBF6EC; --muted: #CDBBA8; }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); }
+
+  /* ───── the loading screen (this is the part to port) ───── */
+
+  .loader {
+    position: fixed; inset: 0;
+    display: grid; place-content: center; justify-items: center; gap: 6px;
+    padding: 24px; background: var(--bg); color: var(--text);
+    font-family: Tajawal, system-ui, sans-serif; text-align: center;
+    /* stays invisible for fast loads, so nothing flashes */
+    opacity: 0; animation: appear .25s ease-out .3s forwards;
+  }
+  .art { width: min(62vw, 230px); height: auto; overflow: visible; }
+
+  .ink { fill: none; stroke: var(--line); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round;
+         stroke-dasharray: 1 2; stroke-dashoffset: 1; opacity: 0; }
+  .pot   { animation: draw .7s ease-out .3s forwards; }
+  .rise  { animation: draw .4s ease-in .9s forwards; }
+  .heart { animation: draw .6s ease-out 1.25s forwards; }
+
+  .fill    { fill: var(--choc); transform: translateY(84px); animation: pour .7s cubic-bezier(.3,.7,.3,1) 1.65s forwards; }
+  .drizzle { fill: none; stroke: var(--drizzle); stroke-width: 3; stroke-linecap: round;
+             stroke-dasharray: 1 2; stroke-dashoffset: 1; opacity: 0; animation: draw .5s ease-in-out 2.25s forwards; }
+
+  .chocolate { transform-origin: 100px 66px; animation: beat 1.9s ease-in-out 2.9s infinite; }
+
+  .wisp { fill: none; stroke: var(--line); stroke-width: 2.4; stroke-linecap: round; opacity: 0;
+          animation: wisp 2.4s ease-in-out infinite; }
+  .wisp.a { animation-delay: 2.6s; }
+  .wisp.b { animation-delay: 3.8s; }
+
+  .name   { font-family: "Aref Ruqaa", "Traditional Arabic", serif; font-weight: 700;
+            font-size: clamp(30px, 9vw, 42px); line-height: 1.6;
+            opacity: 0; animation: up .6s ease-out .55s forwards; }
+  .slogan { font-size: 15px; color: var(--muted); opacity: 0; animation: up .6s ease-out .95s forwards; }
+
+  /* appears only when the connection is really slow */
+  .slow { margin-top: 18px; min-height: 1.6em; font-size: 14px; color: var(--muted);
+          opacity: 0; animation: up .5s ease-out 6s forwards; }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  @keyframes appear { to { opacity: 1; } }
+  @keyframes draw   { 0% { opacity: 0; stroke-dashoffset: 1; } 2% { opacity: 1; } 100% { opacity: 1; stroke-dashoffset: 0; } }
+  @keyframes pour   { to { transform: translateY(0); } }
+  @keyframes up     { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes beat   { 0%, 30%, 100% { transform: scale(1); } 10% { transform: scale(1.06); } 20% { transform: scale(1.01); } }
+  @keyframes wisp   { 0% { opacity: 0; transform: translateY(8px); } 45% { opacity: .55; } 100% { opacity: 0; transform: translateY(-14px); } }
+
+  /* reduced motion: the finished picture, still */
+  @media (prefers-reduced-motion: reduce) {
+    .ink, .drizzle { animation: none; opacity: 1; stroke-dashoffset: 0; }
+    .fill { animation: none; transform: none; }
+    .name, .slogan { animation: none; opacity: 1; }
+    .chocolate { animation: none; }
+    .wisp { display: none; }
+  }
+
+  /* ───── preview controls, not part of the loading screen ───── */
+  .preview { position: fixed; z-index: 2; inset-block-end: 14px; inset-inline: 0; display: flex; justify-content: center; gap: 8px; }
+  .preview button { min-height: 44px; min-width: 84px; padding: 0 16px; border-radius: 999px; cursor: pointer;
+                    border: 1px solid var(--line); background: var(--bg); color: var(--text);
+                    font: 500 14px Tajawal, system-ui, sans-serif; }
+  .preview button:focus-visible { outline: 3px solid var(--line); outline-offset: 2px; }
+</style>
+</head>
+<body>
+
+<div class="loader" role="status" id="loader">
+  <svg class="art" viewBox="0 0 200 220" aria-hidden="true">
+    <defs>
+      <clipPath id="heartClip">
+        <path d="M100 102 C72 86 52 68 57 46 C62 26 90 24 100 48 C110 24 138 26 143 46 C148 68 128 86 100 102 Z"/>
+      </clipPath>
+    </defs>
+
+    <g class="chocolate">
+      <g clip-path="url(#heartClip)">
+        <rect class="fill" x="48" y="24" width="104" height="82"/>
+        <path class="drizzle" pathLength="1" d="M150 50 C136 68 130 42 116 60 S96 74 88 56 S66 72 52 54"/>
+      </g>
+      <path class="ink heart" pathLength="1" d="M100 102 C72 86 52 68 57 46 C62 26 90 24 100 48"/>
+      <path class="ink heart" pathLength="1" d="M100 102 C128 86 148 68 143 46 C138 26 110 24 100 48"/>
+    </g>
+
+    <path class="ink rise" pathLength="1" d="M100 134 C88 124 112 114 100 102"/>
+    <path class="wisp a" d="M78 142 C70 134 84 126 76 116"/>
+    <path class="wisp b" d="M122 142 C130 134 116 126 124 116"/>
+
+    <path class="ink pot" pathLength="1" d="M92 148 C92 137 108 137 108 148"/>
+    <path class="ink pot" pathLength="1" d="M54 164 C76 143 124 143 146 164"/>
+    <path class="ink pot" pathLength="1" d="M44 166 H156"/>
+    <path class="ink pot" pathLength="1" d="M54 168 L58 196 Q61 210 77 210 H123 Q139 210 142 196 L146 168"/>
+    <path class="ink pot" pathLength="1" d="M55 176 C38 172 37 192 57 189"/>
+    <path class="ink pot" pathLength="1" d="M145 176 C162 172 163 192 143 189"/>
+  </svg>
+
+  <p class="name">صُنّاع السعادة</p>
+  <p class="slogan">صناعة الطعم... وصناعة اللحظة</p>
+  <p class="slow">النت بطيء شوية، ثواني وكله يظهر</p>
+  <span class="sr-only">جاري التحميل</span>
+</div>
+
+<div class="preview" dir="rtl">
+  <button type="button" data-set="light">فاتح</button>
+  <button type="button" data-set="dark">غامق</button>
+  <button type="button" data-set="replay">من الأول</button>
+</div>
+
+<script>
+  // preview only: theme switch and replay. The loading screen itself needs no script.
+  const root = document.documentElement;
+  const fromUrl = new URLSearchParams(location.search).get('theme');
+  if (fromUrl) root.dataset.theme = fromUrl;
+  document.querySelector('.preview').addEventListener('click', (event) => {
+    const choice = event.target.dataset.set;
+    if (!choice) return;
+    if (choice === 'replay') {
+      const loader = document.getElementById('loader');
+      loader.replaceWith(loader.cloneNode(true));
+    } else {
+      root.dataset.theme = choice;
+    }
+  });
+</script>
+</body>
+</html>
