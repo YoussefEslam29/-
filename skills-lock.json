@@ -1,0 +1,29 @@
+{
+  "skills": {
+    "mongodb-connection": {
+      "commit": "967cbea1a51e6b9387304e1e88ebf57151207c70",
+      "computedHash": "448e267d2b0802eef24b2fdda250d5e2f4ab181033d2861c043cc347be41d448",
+      "installMode": "copy",
+      "skillPath": "skills/mongodb-connection/SKILL.md",
+      "source": "mongodb/agent-skills",
+      "sourceType": "github"
+    },
+    "mongodb-schema-design": {
+      "commit": "967cbea1a51e6b9387304e1e88ebf57151207c70",
+      "computedHash": "da7d7c64696a992fcbb34146daf319a9cc9dffa4fa9ad21457a937c68c32f55e",
+      "installMode": "copy",
+      "skillPath": "skills/mongodb-schema-design/SKILL.md",
+      "source": "mongodb/agent-skills",
+      "sourceType": "github"
+    },
+    "shadcn": {
+      "commit": "c666d3cf934de461faf5ebfb24717cf06ab3bbd5",
+      "computedHash": "837ecde5b9364a0fd9b8c422c00476e7b3e962d94d6380d6a203d5b6913463ed",
+      "installMode": "copy",
+      "skillPath": "skills/shadcn/SKILL.md",
+      "source": "shadcn-ui/ui",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
