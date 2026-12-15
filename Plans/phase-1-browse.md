@@ -1158,7 +1158,7 @@ html[lang='en'] { --font-display: var(--font-cormorant); }
 Run: `npm run test:e2e`
 Expected: 2 pass.
 
-Then run `npm run dev` and open the home page: the background must be cream and the text in Aref Ruqaa. The tests pass even when no styles load, so look.
+Then run `npm run dev` and open the home page: the background must be cream and the text in Tajawal (this temporary heading has no `font-heading`; Aref Ruqaa first shows in the header, Task 5). The tests pass even when no styles load, so look.
 
 - [ ] **Step 8: Commit**
 

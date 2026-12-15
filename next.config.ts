@@ -1,17 +1,13 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next';
+import createNextIntlPlugin from 'next-intl/plugin';
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // Tailwind is compiled here. Without this rule the build passes but the site has no styles.
   turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
+    rules: { '*.css': { loaders: ['@tailwindcss/turbopack'], as: '*.css' } },
   },
 };
 
-export default nextConfig;
+export default createNextIntlPlugin()(nextConfig);

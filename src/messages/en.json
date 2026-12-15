@@ -1,0 +1,45 @@
+{
+  "Meta": { "title": "Sonaa El Saada", "description": "Home meals, chocolate and sweets in Alexandria. Order on WhatsApp." },
+  "Nav": { "label": "Main menu", "home": "Home", "menu": "Menu", "about": "About", "whatsapp": "WhatsApp", "language": "العربية", "theme": "Switch light or dark" },
+  "Home": {
+    "slogan": "Making the taste, and making the moment",
+    "tagline": "Sweets, chocolate and home cooking",
+    "categories": "What are you looking for?",
+    "fromKitchen": "From the kitchen",
+    "seeMenu": "See the whole menu",
+    "customTitle": "Want something special?",
+    "customText": "Chocolate with names for birthdays and occasions",
+    "customButton": "Order something special",
+    "customMessage": "Hello Sonaa El Saada, I would like to order something special"
+  },
+  "Menu": { "title": "Menu", "all": "All", "search": "Search for a dish or a sweet", "empty": "Nothing by that name. Try another word." },
+  "Product": {
+    "priceOnWhatsapp": "Price on WhatsApp",
+    "from": "From {price}",
+    "soldOut": "Sold out today",
+    "notice": "Order {days, plural, one {# day} other {# days}} ahead",
+    "sizes": "Sizes",
+    "share": "Share",
+    "copied": "Link copied",
+    "ask": "Ask about it on WhatsApp",
+    "askMessage": "Hello Sonaa El Saada, I would like to ask about: {name}"
+  },
+  "About": {
+    "title": "About the kitchen",
+    "story": "Home cooking and handmade chocolate from our kitchen in Alexandria.",
+    "delivery": "We deliver in Alexandria. The delivery fee is agreed on WhatsApp.",
+    "payment": "Payment: cash on delivery or InstaPay.",
+    "call": "Call us",
+    "facebook": "Our Facebook page",
+    "privacy": "This site does not store any information about you."
+  },
+  "Errors": {
+    "title": "Something went wrong",
+    "text": "We could not show this page right now. You can order on WhatsApp directly.",
+    "retry": "Try again",
+    "notFoundTitle": "This page does not exist",
+    "notFoundText": "The product may have been removed, or the link is wrong.",
+    "backHome": "Back to home"
+  },
+  "Splash": { "name": "صُنّاع السعادة", "slogan": "Making the taste, and making the moment", "slow": "Slow connection, one moment", "loading": "Loading" }
+}
