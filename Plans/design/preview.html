@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>صُنّاع السعادة — design preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cormorant+Garamond:wght@700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* Tokens from DESIGN.md */
+  :root {
+    --bg: #FBF6EC; --card: #FFFDF8; --text: #2B1B14; --muted: #6E5A4B; --accent: #8A6A1F;
+    --on-accent: #FBF6EC; --line: #E6D7BC; --offer: #A94E5E; --choc: #4A2C1D; --tile: #F1E7D3;
+    --page: #E9DFCC;
+  }
+  [data-theme="dark"] {
+    --bg: #2B1B14; --card: #3B2419; --text: #FBF6EC; --muted: #CDBBA8; --accent: #C9A24B;
+    --on-accent: #2B1B14; --line: #5C4024; --offer: #E08D9C; --choc: #1E120D; --tile: #4A2C1D;
+    --page: #17100C;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--page); color: var(--text); font: 400 16px/1.7 Tajawal, system-ui, sans-serif; }
+
+  /* ── page around the phones ── */
+  .top { position: sticky; top: 0; z-index: 10; background: var(--page); border-bottom: 1px solid var(--line);
+         padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  .top h1 { font-size: 17px; font-weight: 700; }
+  .top p { font-size: 13px; color: var(--muted); }
+  .switches { display: flex; gap: 8px; flex-wrap: wrap; }
+  .switches button, .switches a { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--accent);
+      background: var(--card); color: var(--text); font: 500 14px Tajawal, system-ui, sans-serif; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; }
+  .switches button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+  .group { padding: 24px 20px 8px; font-size: 15px; font-weight: 700; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr)); gap: 28px 20px; padding: 8px 20px 32px; }
+  figure { justify-self: center; width: min(360px, 100%); }
+  figcaption { font-size: 14px; font-weight: 500; padding: 0 4px 8px; }
+  figcaption span { color: var(--muted); font-weight: 400; }
+
+  /* ── phone ── */
+  .phone { position: relative; height: 740px; background: var(--bg); border-radius: 34px; overflow: hidden;
+           border: 1px solid var(--line); box-shadow: 0 14px 40px rgb(43 27 20 / .16); }
+  .scroll { height: 100%; overflow-y: auto; padding: 14px 16px 90px; scrollbar-width: none; }
+  .scroll::-webkit-scrollbar { display: none; }
+  .scroll.plain { padding-bottom: 24px; }
+  .h { font-family: "Aref Ruqaa", serif; font-weight: 700; line-height: 1.5; }
+  [lang="en"] .h { font-family: "Cormorant Garamond", serif; }
+  h2.h { font-size: 22px; margin: 22px 0 10px; }
+  h3.h { font-size: 28px; }
+  .muted { color: var(--muted); }
+  .center { text-align: center; }
+  .price { font-weight: 700; color: var(--accent); }
+
+  header.app { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .brand { font-size: 23px; color: var(--accent); }
+  .round { width: 44px; height: 44px; flex: none; border-radius: 999px; border: 1px solid var(--line); background: var(--card);
+           color: var(--text); display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+  .add { width: 44px; height: 44px; flex: none; border-radius: 999px; background: var(--accent); color: var(--on-accent);
+         display: grid; place-items: center; font-size: 24px; line-height: 1; margin-inline-start: auto; }
+
+  .bar { position: absolute; inset-inline: 0; bottom: 0; display: flex; background: var(--card); border-top: 1px solid var(--line);
+         box-shadow: 0 -4px 16px rgb(43 27 20 / .09); }
+  .bar div { flex: 1; min-height: 66px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+             font-size: 12px; font-weight: 500; color: var(--muted); position: relative; }
+  .bar .on { color: var(--accent); font-weight: 700; }
+  .bar svg { width: 22px; height: 22px; }
+  .badge { position: absolute; top: 7px; inset-inline-start: calc(50% + 6px); min-width: 18px; height: 18px; border-radius: 999px;
+           background: var(--offer); color: #fff; font-size: 11px; display: grid; place-items: center; }
+  [data-theme="dark"] .badge { color: #2B1B14; }
+
+  .ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  .pic { display: block; width: 100%; height: 100%; background: var(--tile); }
+
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .dish { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .dish .shot { height: 104px; }
+  .dish .body { padding: 8px 10px 10px; }
+  .dish .line { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .dish b { font-size: 15px; }
+
+  /* the one decorative idea: an open chocolate box */
+  .box { background: var(--choc); border-radius: 22px; padding: 9px; }
+  .box .inner { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: #C9A24B; border: 2px solid #C9A24B;
+                border-radius: 15px; overflow: hidden; }
+  .box .cell { background: var(--card); padding: 8px 8px 6px; text-align: center; }
+  .box .cell .shot { height: 92px; border-radius: 10px; overflow: hidden; }
+  .box .cell p { font-size: 18px; margin-top: 2px; }
+
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-top: 12px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 1px 10px; border: 1px solid var(--offer); color: var(--offer); }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; border-radius: 14px;
+         background: var(--accent); color: var(--on-accent); font-weight: 700; padding: 0 18px; }
+  .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--accent); }
+
+  .row { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .row .thumb { width: 82px; height: 82px; flex: none; border-radius: 12px; overflow: hidden; }
+  .row b { display: block; font-size: 16px; line-height: 1.5; }
+  .row small { display: block; font-size: 13px; }
+
+  .field { margin-top: 12px; }
+  .field label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+  .input { min-height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--muted);
+           padding: 0 12px; display: flex; align-items: center; gap: 8px; font-size: 15px; }
+  .chips { display: flex; gap: 8px; margin: 10px 0; overflow: hidden; flex-wrap: nowrap; }
+  .chips.wrap { flex-wrap: wrap; }
+  .chip { flex: none; min-height: 44px; display: flex; align-items: center; border-radius: 999px; border: 1px solid var(--line);
+          background: var(--card); padding: 0 15px; font-size: 14px; font-weight: 500; }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .choice { min-height: 58px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); display: grid; place-items: center; text-align: center; font-weight: 700; font-size: 15px; padding: 6px; }
+  .choice.on { border: 2px solid var(--accent); }
+  .step { display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+  .step i { width: 40px; height: 40px; display: grid; place-items: center; font-style: normal; font-size: 20px; }
+  .step b { display: inline; min-width: 18px; text-align: center; }
+  .dock { position: absolute; inset-inline: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); padding: 12px 16px 16px; display: flex; gap: 10px; }
+  .dock .btn { flex: 1; }
+  .back { display: flex; align-items: center; gap: 10px; }
+  [dir="ltr"] .flip { transform: scaleX(-1); }
+
+  .tile { display: flex; align-items: center; gap: 14px; min-height: 130px; border-radius: 22px; background: var(--card);
+          border: 2px solid var(--line); padding: 18px; margin-top: 14px; }
+  .tile b { display: block; font-size: 32px; line-height: 1.4; }
+  .tile small { font-size: 16px; }
+  .switch { margin-inline-start: auto; width: 62px; height: 34px; border-radius: 999px; background: var(--line); position: relative; flex: none; }
+  .switch::after { content: ""; position: absolute; top: 4px; inset-inline-start: 4px; width: 26px; height: 26px; border-radius: 999px; background: var(--card); }
+
+  .upload { height: 130px; border: 2px dashed var(--accent); border-radius: 14px; display: grid; place-content: center; justify-items: center; color: var(--accent); font-weight: 700; margin-top: 12px; }
+  .tabs { display: flex; gap: 14px; border-bottom: 1px solid var(--line); margin-top: 8px; font-size: 13px; overflow: hidden; white-space: nowrap; }
+  .tabs span { min-height: 44px; display: flex; align-items: center; color: var(--muted); }
+  .tabs .on { color: var(--accent); font-weight: 700; border-bottom: 3px solid var(--accent); }
+  .mini { width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 10px; display: grid; place-items: center; }
+  .fab { position: absolute; bottom: 20px; inset-inline-end: 16px; box-shadow: 0 6px 18px rgb(43 27 20 / .25); }
+</style>
+</head>
+<body>
+
+<!-- Stand-in drawings. The real site uses her real photos only. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="plate" viewBox="0 0 120 90"><ellipse cx="60" cy="50" rx="46" ry="30" fill="#FFFDF8" stroke="#D9C7A6" stroke-width="2"/><ellipse cx="60" cy="49" rx="33" ry="20" fill="#F4EBDA"/></symbol>
+
+    <symbol id="peas" viewBox="0 0 120 90"><use href="#plate"/>
+      <g fill="#6E9B3A"><circle cx="45" cy="47" r="7"/><circle cx="57" cy="42" r="7"/><circle cx="70" cy="45" r="7"/><circle cx="52" cy="54" r="7"/><circle cx="65" cy="55" r="7"/><circle cx="77" cy="53" r="7"/><circle cx="60" cy="49" r="7" fill="#85B34C"/><circle cx="41" cy="55" r="6" fill="#85B34C"/></g></symbol>
+
+    <symbol id="peascarrot" viewBox="0 0 120 90"><use href="#plate"/>
+      <g fill="#6E9B3A"><circle cx="46" cy="46" r="7"/><circle cx="68" cy="43" r="7"/><circle cx="56" cy="56" r="7"/><circle cx="76" cy="54" r="7"/></g>
+      <g fill="#E07B2A"><rect x="52" y="39" width="11" height="11" rx="2"/><rect x="39" y="51" width="11" height="11" rx="2"/><rect x="64" y="52" width="10" height="10" rx="2"/><rect x="73" y="40" width="10" height="10" rx="2"/></g></symbol>
+
+    <symbol id="zucchini" viewBox="0 0 120 90"><use href="#plate"/>
+      <g stroke="#4F7A32" stroke-width="12" stroke-linecap="round"><path d="M38 42 L70 36"/><path d="M42 58 L78 50"/></g>
+      <g fill="#DDE7B0" stroke="#4F7A32" stroke-width="3"><ellipse cx="73" cy="35" rx="5" ry="7"/><ellipse cx="81" cy="49" rx="5" ry="7"/></g></symbol>
+
+    <symbol id="peppers" viewBox="0 0 120 90"><use href="#plate"/>
+      <g fill="#5E8F35"><path d="M34 40 q14 -8 28 0 q4 22 -14 24 q-18 -2 -14 -24Z"/></g>
+      <g fill="#C8452E"><path d="M62 40 q13 -8 26 0 q3 22 -13 24 q-17 -2 -13 -24Z"/></g>
+      <g fill="#F4EBDA"><ellipse cx="48" cy="40" rx="10" ry="4"/><ellipse cx="75" cy="40" rx="9" ry="4"/></g></symbol>
+
+    <symbol id="potatoes" viewBox="0 0 120 90"><use href="#plate"/>
+      <g fill="#E3BE76" stroke="#B98F47" stroke-width="2"><ellipse cx="46" cy="47" rx="15" ry="13"/><ellipse cx="74" cy="45" rx="14" ry="12"/><ellipse cx="61" cy="57" rx="14" ry="11"/></g>
+      <g fill="#9C7436"><ellipse cx="46" cy="43" rx="6" ry="3.5"/><ellipse cx="74" cy="41" rx="6" ry="3.5"/><ellipse cx="61" cy="54" rx="6" ry="3.5"/></g></symbol>
+
+    <symbol id="mahshi" viewBox="0 0 120 90"><use href="#plate"/>
+      <g stroke="#5B7A33" stroke-width="9" stroke-linecap="round"><path d="M39 45 L53 39"/><path d="M45 57 L59 51"/><path d="M62 43 L76 37"/><path d="M68 56 L82 50"/></g>
+      <circle cx="61" cy="55" r="9" fill="#C8452E"/><path d="M57 46 q4 3 8 0" stroke="#3F6B28" stroke-width="3" fill="none"/></symbol>
+
+    <symbol id="pasta" viewBox="0 0 120 90"><use href="#plate"/>
+      <g stroke="#E6B84E" stroke-width="5" stroke-linecap="round" fill="none"><path d="M38 50 q8 -10 16 0"/><path d="M50 45 q8 -10 16 0"/><path d="M63 52 q8 -10 16 0"/><path d="M46 57 q8 -10 16 0"/><path d="M58 60 q8 -9 15 -1"/></g>
+      <path d="M50 38 q16 -8 26 4 q-6 14 -20 8 q-10 -4 -6 -12Z" fill="#B9703A"/></symbol>
+
+    <symbol id="chocbox" viewBox="0 0 120 90">
+      <rect x="24" y="14" width="72" height="62" rx="8" fill="#4A2C1D"/><rect x="28" y="18" width="64" height="54" rx="5" fill="none" stroke="#C9A24B" stroke-width="2"/>
+      <g fill="#6B3F28"><path d="M45 39 C36 33 35 24 41 24 C44 24 45 27 45 28 C45 27 46 24 49 24 C55 24 54 33 45 39Z"/><circle cx="75" cy="32" r="9"/><rect x="36" y="49" width="18" height="16" rx="4"/><path transform="translate(30 25)" d="M45 39 C36 33 35 24 41 24 C44 24 45 27 45 28 C45 27 46 24 49 24 C55 24 54 33 45 39Z"/></g>
+      <g stroke="#E7C46A" stroke-width="2" fill="none" stroke-linecap="round"><path d="M68 32 q3.5 -5 7 0 t7 0"/><path d="M39 57 q3 -4 6 0 t6 0"/></g></symbol>
+
+    <symbol id="bouquet" viewBox="0 0 120 90">
+      <path d="M38 46 L60 84 L82 46Z" fill="#E7D3AE"/><path d="M50 66 L70 66" stroke="#A94E5E" stroke-width="5"/>
+      <g fill="#6B3F28"><circle cx="45" cy="34" r="12"/><circle cx="75" cy="34" r="12"/><circle cx="60" cy="23" r="13"/><circle cx="60" cy="43" r="11"/></g>
+      <g stroke="#E7C46A" stroke-width="1.8" fill="none"><path d="M45 29 a5 5 0 1 0 4 7"/><path d="M75 29 a5 5 0 1 0 4 7"/><path d="M60 17 a6 6 0 1 0 5 8"/></g></symbol>
+
+    <symbol id="sweets" viewBox="0 0 120 90"><use href="#plate"/>
+      <g fill="#D99A3D" stroke="#A86F22" stroke-width="2"><path d="M42 46 l14 -9 14 9 -14 9Z"/><path d="M62 54 l13 -8 13 8 -13 8Z"/><path d="M36 58 l13 -8 13 8 -13 8Z"/></g>
+      <g fill="#F4EBDA"><ellipse cx="56" cy="45" rx="3" ry="2"/><ellipse cx="75" cy="53" rx="3" ry="2"/><ellipse cx="49" cy="57" rx="3" ry="2"/></g></symbol>
+
+    <symbol id="kitchen" viewBox="0 0 120 90">
+      <g fill="none" stroke="#8A6A1F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M60 36 C52 30 45 24 47 18 C49 12 57 12 60 18 C63 12 71 12 73 18 C75 24 68 30 60 36Z"/>
+        <path d="M60 46 C54 42 66 40 60 36"/><path d="M38 56 C50 45 70 45 82 56"/><path d="M33 57 H87"/><path d="M39 59 L42 74 Q43 80 52 80 H68 Q77 80 78 74 L81 59"/></g></symbol>
+
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M5 10v10h14V10"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8ZM9 8a3 3 0 0 1 6 0"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 20l1.5-4A8 8 0 1 1 8 18.500L4 20Z"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10Z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.500-4.500"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="17" cy="6" r="2.500"/><circle cx="7" cy="12" r="2.500"/><circle cx="17" cy="18" r="2.500"/><path d="m9.200 10.800 5.600-3.600M9.200 13.200l5.600 3.600"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4V8Z"/><circle cx="12" cy="13" r="3.500"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M5 19h3L19 8l-3-3L5 16v3Z"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.500"/></symbol>
+  </defs>
+</svg>
+
+<div class="top">
+  <div>
+    <h1>صُنّاع السعادة — design preview</h1>
+    <p>A picture of the design, not the app. Drawings stand in for her photos, and 000 stands for prices.</p>
+  </div>
+  <div class="switches">
+    <button type="button" data-theme-set="light" aria-pressed="true">Light</button>
+    <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+    <button type="button" data-lang-set="ar" aria-pressed="true">عربي</button>
+    <button type="button" data-lang-set="en" aria-pressed="false">English</button>
+    <a href="loading-screen.html">Loading screen</a>
+  </div>
+</div>
+
+<p class="group">What the client sees</p>
+<div class="grid">
+
+  <!-- 1. Home -->
+  <figure>
+    <figcaption>1 · Home <span>— scroll inside the phone</span></figcaption>
+    <div class="phone" dir="rtl" lang="ar">
+      <div class="scroll">
+        <header class="app">
+          <span class="h brand" data-en="Sonaa El Saada">صُنّاع السعادة</span>
+          <span style="display:flex;gap:8px"><span class="round" data-en="ع">EN</span><span class="round"><svg class="ic"><use href="#i-moon"/></svg></span></span>
+        </header>
+        <p class="h center" style="font-size:23px;margin-top:12px" data-en="Making the taste, and making the moment">صناعة الطعم... وصناعة اللحظة</p>
+
+        <h2 class="h" data-en="Cooked today">أكل النهارده</h2>
+        <div class="cards">
+          <div class="dish"><div class="shot"><svg class="pic"><use href="#mahshi"/></svg></div>
+            <div class="body"><b data-en="Mixed mahshi">محشي مشكل</b><div class="line"><span class="price" data-en="EGP 000">000 ج.م</span><span class="add">+</span></div></div></div>
+          <div class="dish"><div class="shot"><svg class="pic"><use href="#pasta"/></svg></div>
+            <div class="body"><b data-en="Chicken pasta">مكرونة بالفراخ</b><div class="line"><span class="price" data-en="EGP 000">000 ج.م</span><span class="add">+</span></div></div></div>
+        </div>
+
+        <h2 class="h" data-en="What are you looking for?">بتدور على إيه؟</h2>
+        <div class="box"><div class="inner">
+          <div class="cell"><div class="shot"><svg class="pic"><use href="#mahshi"/></svg></div><p class="h" data-en="Home meals">أكل بيتي</p></div>
+          <div class="cell"><div class="shot"><svg class="pic"><use href="#zucchini"/></svg></div><p class="h" data-en="Ready to cook">جاهز على التسوية</p></div>
+          <div class="cell"><div class="shot"><svg class="pic"><use href="#chocbox"/></svg></div><p class="h" data-en="Chocolate and gifts">شوكولاتة وهدايا</p></div>
+          <div class="cell"><div class="shot"><svg class="pic"><use href="#sweets"/></svg></div><p class="h" data-en="Sweets">حلويات</p></div>
+        </div></div>
+
+        <div class="panel" style="display:flex;gap:12px;align-items:center;margin-top:20px">
+          <div style="width:84px;height:84px;border-radius:12px;overflow:hidden;flex:none"><svg class="pic"><use href="#bouquet"/></svg></div>
+          <div><span class="tag" data-en="Offer">عرض</span><br><b data-en="Chocolate bouquet">بوكيه ورد شوكولاتة</b><br>
+            <span class="price" data-en="EGP 000">000 ج.م</span> <s class="muted" data-en="EGP 000">000 ج.م</s></div>
+        </div>
+
+        <div class="panel center">
+          <p class="h" style="font-size:22px" data-en="Want something special?">عايز حاجة مخصوص؟</p>
+          <p class="muted" data-en="Chocolate with names for birthdays and occasions">شوكولاتة بالأسامي لأعياد الميلاد والمناسبات</p>
+          <span class="btn" style="margin-top:8px" data-en="Order something special">اطلب مخصوص</span>
+        </div>
+
+        <h2 class="h" data-en="What clients say">آراء العملاء</h2>
+        <div class="panel muted" data-en="Sample: a real client's words will appear here.">مثال: هنا هيظهر كلام عميلة حقيقية.</div>
+        <p class="muted center" style="font-size:13px;margin-top:18px" data-en="We deliver in Alexandria">بنوصّل في إسكندرية</p>
+      </div>
+      <nav class="bar">
+        <div class="on"><svg class="ic"><use href="#i-home"/></svg><span data-en="Home">الرئيسية</span></div>
+        <div><svg class="ic"><use href="#i-menu"/></svg><span data-en="Menu">المنيو</span></div>
+        <div><svg class="ic"><use href="#i-cart"/></svg><span data-en="Cart">السلة</span><em class="badge">2</em></div>
+        <div><svg class="ic"><use href="#i-chat"/></svg><span data-en="WhatsApp">واتساب</span></div>
+      </nav>
+    </div>
+  </figure>
+
+  <!-- 2. Category -->
+  <figure>
+    <figcaption>2 · Category</figcaption>
+    <div class="phone" dir="rtl" lang="ar">
+      <div class="scroll">
+        <h3 class="h" data-en="Ready to cook">جاهز على التسوية</h3>
+        <div class="input" style="margin-top:8px"><svg class="ic"><use href="#i-search"/></svg><span data-en="Search for a dish or a sweet">دور على أكلة أو حلو</span></div>
+        <div class="chips">
+          <span class="chip" data-en="All">الكل</span><span class="chip on" data-en="Ready to cook">جاهز على التسوية</span><span class="chip" data-en="Chocolate">شوكولاتة وهدايا</span>
+        </div>
+        <div class="row"><div class="thumb"><svg class="pic"><use href="#peas"/></svg></div><div><b data-en="Green peas">بسلة</b><small class="price" data-en="From EGP 000">يبدأ من 000 ج.م</small></div><span class="add">+</span></div>
+        <div class="row"><div class="thumb"><svg class="pic"><use href="#peascarrot"/></svg></div><div><b data-en="Peas and carrots">بسلة وجزر</b><small class="price" data-en="From EGP 000">يبدأ من 000 ج.م</small></div><span class="add">+</span></div>
+        <div class="row"><div class="thumb"><svg class="pic"><use href="#zucchini"/></svg></div><div><b data-en="Cored zucchini">كوسة متقورة للمحشي</b><small class="muted" data-en="Price on WhatsApp">السعر على واتساب</small></div><span class="add">+</span></div>
+        <div class="row"><div class="thumb" style="opacity:.45"><svg class="pic"><use href="#peppers"/></svg></div><div><b data-en="Cored peppers">فلفل متقور</b><small class="price" data-en="From EGP 000">يبدأ من 000 ج.م</small><span class="tag" data-en="Sold out today">خلص النهارده</span></div></div>
+        <div class="row"><div class="thumb"><svg class="pic"><use href="#potatoes"/></svg></div><div><b data-en="Cored potatoes">بطاطس متقورة</b><small class="price" data-en="From EGP 000">يبدأ من 000 ج.م</small></div><span class="add">+</span></div>
+      </div>
+      <nav class="bar">
+        <div><svg class="ic"><use href="#i-home"/></svg><span data-en="Home">الرئيسية</span></div>
+        <div class="on"><svg class="ic"><use href="#i-menu"/></svg><span data-en="Menu">المنيو</span></div>
+        <div><svg class="ic"><use href="#i-cart"/></svg><span data-en="Cart">السلة</span><em class="badge">2</em></div>
+        <div><svg class="ic"><use href="#i-chat"/></svg><span data-en="WhatsApp">واتساب</span></div>
+      </nav>
+    </div>
+  </figure>
+
+  <!-- 3. Product -->
+  <figure>
+    <figcaption>3 · Product</figcaption>
+    <div class="phone" dir="rtl" lang="ar">
+      <div class="scroll" style="padding-bottom:96px">
+        <div class="back"><span class="round"><svg class="ic flip"><use href="#i-back"/></svg></span><span class="muted" data-en="Chocolate and gifts">شوكولاتة وهدايا</span><span class="round" style="margin-inline-start:auto"><svg class="ic"><use href="#i-share"/></svg></span></div>
+        <div style="height:230px;border-radius:22px;overflow:hidden;margin-top:10px"><svg class="pic"><use href="#chocbox"/></svg></div>
+        <h3 class="h" style="margin-top:10px" data-en="Chocolate with names">شوكولاتة بالأسامي</h3>
+        <p class="muted" data-en="Handmade chocolate with the names you choose written on it.">شوكولاتة هاند ميد وعليها الأسامي اللي تختاريها.</p>
+        <p style="margin-top:8px"><span class="tag" data-en="Order 2 days ahead">محتاج حجز قبلها بيومين</span></p>
+        <h2 class="h" data-en="Sizes">الأحجام</h2>
+        <div class="chips wrap">
+          <span class="chip on" data-en="Small box · EGP 000">علبة صغيرة · 000 ج.م</span>
+          <span class="chip" data-en="Medium box · EGP 000">علبة وسط · 000 ج.م</span>
+          <span class="chip" data-en="Large box · EGP 000">علبة كبيرة · 000 ج.م</span>
+        </div>
+        <p style="margin-top:12px;display:flex;justify-content:space-between;align-items:center"><b data-en="Quantity">الكمية</b><span class="step"><i>−</i><b>1</b><i>+</i></span></p>
+      </div>
+      <div class="dock"><span class="btn" data-en="Add to cart · EGP 000">ضيف للسلة · 000 ج.م</span></div>
+    </div>
+  </figure>
+
+  <!-- 4. Cart -->
+  <figure>
+    <figcaption>4 · Cart and order <span>— scroll</span></figcaption>
+    <div class="phone" dir="rtl" lang="ar">
+      <div class="scroll">
+        <h3 class="h" data-en="Cart">السلة</h3>
+        <div class="row"><div class="thumb"><svg class="pic"><use href="#peascarrot"/></svg></div><div><b data-en="Peas and carrots, 1 kg">بسلة وجزر، 1 كيلو</b><small class="price" data-en="EGP 000">000 ج.م</small><span class="step"><i>−</i><b>2</b><i>+</i></span></div></div>
+        <div class="row"><div class="thumb"><svg class="pic"><use href="#zucchini"/></svg></div><div><b data-en="Cored zucchini, 1 kg">كوسة متقورة، 1 كيلو</b><small class="muted" data-en="Price on WhatsApp">السعر على واتساب</small><span class="step"><i>−</i><b>1</b><i>+</i></span></div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:18px"><b data-en="Total">الإجمالي</b><b class="price" data-en="EGP 000">000 ج.م</b></div>
+        <p class="muted" style="font-size:13px" data-en="+ one item still to be priced. Delivery is agreed on WhatsApp.">+ صنف لسه هيتحدد سعره. التوصيل بيتحدد على واتساب.</p>
+        <div class="field"><label data-en="Name">الاسم</label><div class="input"></div></div>
+        <div class="field"><label data-en="Address">العنوان</label><div class="input"></div></div>
+        <div class="field"><label data-en="Which day do you want it?">عايز الطلب يوم إيه؟</label><div class="input" data-en="Choose a date">اختار اليوم</div></div>
+        <div class="field"><label data-en="Payment">الدفع</label><div class="two"><div class="choice on" data-en="Cash on delivery">كاش عند الاستلام</div><div class="choice" data-en="InstaPay">إنستاباي</div></div></div>
+        <div class="field"><label data-en="Note (optional)">ملاحظة (اختياري)</label><div class="input"></div></div>
+        <span class="btn" style="margin-top:16px"><svg class="ic"><use href="#i-chat"/></svg><span data-en="Send the order on WhatsApp">ابعت الطلب على واتساب</span></span>
+        <p class="center" style="margin-top:10px"><u data-en="Copy the order">انسخ الطلب</u></p>
+        <p class="center muted" style="font-size:13px;margin-top:6px" data-en="Erase my details">امسح بياناتي</p>
+      </div>
+      <nav class="bar">
+        <div><svg class="ic"><use href="#i-home"/></svg><span data-en="Home">الرئيسية</span></div>
+        <div><svg class="ic"><use href="#i-menu"/></svg><span data-en="Menu">المنيو</span></div>
+        <div class="on"><svg class="ic"><use href="#i-cart"/></svg><span data-en="Cart">السلة</span><em class="badge">2</em></div>
+        <div><svg class="ic"><use href="#i-chat"/></svg><span data-en="WhatsApp">واتساب</span></div>
+      </nav>
+    </div>
+  </figure>
+
+  <!-- 5. Occasion -->
+  <figure>
+    <figcaption>5 · Occasion request</figcaption>
+    <div class="phone" dir="rtl" lang="ar">
+      <div class="scroll">
+        <h3 class="h" data-en="Order something special">اطلب مخصوص</h3>
+        <div class="chips wrap"><span class="chip on" data-en="Birthday">عيد ميلاد</span><span class="chip" data-en="Engagement">خطوبة</span><span class="chip" data-en="Sebou">سبوع</span><span class="chip" data-en="Something else">مناسبة تانية</span></div>
+        <div class="field"><label data-en="Names to write">الأسامي اللي تتكتب</label><div class="input"></div></div>
+        <div class="field"><label data-en="Which day do you need it?">محتاجها يوم إيه؟</label><div class="input" data-en="Choose a date">اختار اليوم</div></div>
+        <div class="field"><label data-en="For how many people?">لكام شخص؟</label><div class="input"></div></div>
+        <div class="field"><label data-en="Rough budget">الميزانية التقريبية</label><div class="input"></div></div>
+        <div class="field"><label data-en="Anything else">تفاصيل تانية</label><div class="input" style="min-height:74px"></div></div>
+        <span class="btn" style="margin-top:14px"><svg class="ic"><use href="#i-chat"/></svg><span data-en="Send on WhatsApp">ابعت على واتساب</span></span>
+        <p class="muted center" style="font-size:13px;margin-top:8px" data-en="If you have a picture of what you want, send it in the chat.">لو عندك صورة للشكل اللي في بالك ابعتها في الشات.</p>
+      </div>
+      <nav class="bar">
+        <div><svg class="ic"><use href="#i-home"/></svg><span data-en="Home">الرئيسية</span></div>
+        <div><svg class="ic"><use href="#i-menu"/></svg><span data-en="Menu">المنيو</span></div>
+        <div><svg class="ic"><use href="#i-cart"/></svg><span data-en="Cart">السلة</span><em class="badge">2</em></div>
+        <div><svg class="ic"><use href="#i-chat"/></svg><span data-en="WhatsApp">واتساب</span></div>
+      </nav>
+    </div>
+  </figure>
+
+  <!-- 6. About -->
+  <figure>
+    <figcaption>6 · About and contact</figcaption>
+    <div class="phone" dir="rtl" lang="ar">
+      <div class="scroll">
+        <h3 class="h" data-en="About the kitchen">عن المطبخ</h3>
+        <div style="height:190px;border-radius:22px;overflow:hidden;margin-top:8px"><svg class="pic"><use href="#kitchen"/></svg></div>
+        <p style="margin-top:12px" data-en="Home cooking and handmade chocolate from our kitchen in Alexandria. Her own few lines go here.">أكل بيتي وشوكولاتة هاند ميد من مطبخنا في إسكندرية. وهنا سطرين بكلامها هي.</p>
+        <p class="panel" data-en="We deliver in Alexandria. The delivery fee is agreed on WhatsApp.">بنوصّل في إسكندرية، ومصاريف التوصيل بتتحدد على واتساب.</p>
+        <p class="panel" data-en="Payment: cash on delivery or InstaPay.">الدفع: كاش عند الاستلام أو إنستاباي.</p>
+        <span class="btn" style="margin-top:14px"><svg class="ic"><use href="#i-chat"/></svg><span data-en="WhatsApp">واتساب</span></span>
+        <div class="two" style="margin-top:10px"><span class="btn ghost" data-en="Call us">اتصل بينا</span><span class="btn ghost" data-en="Facebook">فيسبوك</span></div>
+        <p class="muted center" style="font-size:13px;margin-top:14px" data-en="This site does not store your details.">الموقع مش بيحفظ بياناتك عندنا.</p>
+      </div>
+      <nav class="bar">
+        <div><svg class="ic"><use href="#i-home"/></svg><span data-en="Home">الرئيسية</span></div>
+        <div><svg class="ic"><use href="#i-menu"/></svg><span data-en="Menu">المنيو</span></div>
+        <div><svg class="ic"><use href="#i-cart"/></svg><span data-en="Cart">السلة</span><em class="badge">2</em></div>
+        <div><svg class="ic"><use href="#i-chat"/></svg><span data-en="WhatsApp">واتساب</span></div>
+      </nav>
+    </div>
+  </figure>
+</div>
+
+<p class="group">What she sees, and what you see</p>
+<div class="grid">
+
+  <!-- 7. Her screen -->
+  <figure>
+    <figcaption>7 · Her screen <span>— three big buttons</span></figcaption>
+    <div class="phone" dir="rtl" lang="ar">
+      <div class="scroll plain">
+        <h3 class="h" style="font-size:36px;margin-top:24px" data-en="Welcome">أهلاً بيكي</h3>
+        <div class="tile"><div><b class="h" data-en="Sold out">خلص</b><small class="muted" data-en="Mark what has run out">علّمي على الحاجة اللي خلصت</small></div></div>
+        <div class="tile"><div><b class="h" data-en="Cooked today">أكل النهارده</b><small class="muted" data-en="Pick what you cooked">اختاري اللي اتطبخ</small></div></div>
+        <div class="tile"><div><b class="h" data-en="Holiday">إجازة</b><small class="muted" data-en="Pause orders for some days">وقفي الطلبات كام يوم</small></div><span class="switch"></span></div>
+        <p class="center muted" style="margin-top:34px"><u data-en="More">المزيد</u></p>
+      </div>
+    </div>
+  </figure>
+
+  <!-- 8. Manager: products -->
+  <figure>
+    <figcaption>8 · Your dashboard</figcaption>
+    <div class="phone" dir="rtl" lang="ar">
+      <div class="scroll plain">
+        <h3 class="h" data-en="Products">المنتجات</h3>
+        <div class="tabs"><span class="on" data-en="Products">المنتجات</span><span data-en="Categories">الأقسام</span><span data-en="Offers">العروض</span><span data-en="Reviews">الآراء</span><span data-en="Settings">الإعدادات</span></div>
+        <div class="input" style="margin-top:10px"><svg class="ic"><use href="#i-search"/></svg><span data-en="Search">دور على منتج</span></div>
+        <div class="row"><div class="thumb" style="width:56px;height:56px"><svg class="pic"><use href="#peas"/></svg></div><div><b data-en="Green peas">بسلة</b><small class="price" data-en="EGP 000">000 ج.م</small></div><span class="mini" style="margin-inline-start:auto"><svg class="ic"><use href="#i-edit"/></svg></span><span class="mini"><svg class="ic"><use href="#i-eye"/></svg></span></div>
+        <div class="row"><div class="thumb" style="width:56px;height:56px"><svg class="pic"><use href="#zucchini"/></svg></div><div><b data-en="Cored zucchini">كوسة متقورة</b><small class="muted" data-en="No price yet">من غير سعر</small></div><span class="mini" style="margin-inline-start:auto"><svg class="ic"><use href="#i-edit"/></svg></span><span class="mini"><svg class="ic"><use href="#i-eye"/></svg></span></div>
+        <div class="row"><div class="thumb" style="width:56px;height:56px"><svg class="pic"><use href="#chocbox"/></svg></div><div><b data-en="Chocolate with names">شوكولاتة بالأسامي</b><small class="price" data-en="From EGP 000">يبدأ من 000 ج.م</small></div><span class="mini" style="margin-inline-start:auto"><svg class="ic"><use href="#i-edit"/></svg></span><span class="mini"><svg class="ic"><use href="#i-eye"/></svg></span></div>
+      </div>
+      <span class="btn fab">+ <span data-en="Add product">ضيف منتج</span></span>
+    </div>
+  </figure>
+
+  <!-- 9. Add product -->
+  <figure>
+    <figcaption>9 · Add a product</figcaption>
+    <div class="phone" dir="rtl" lang="ar">
+      <div class="scroll plain">
+        <h3 class="h" data-en="New product">منتج جديد</h3>
+        <div class="upload"><svg class="ic" style="width:34px;height:34px"><use href="#i-camera"/></svg><span data-en="Take or choose a photo">صوّري أو اختاري صورة</span></div>
+        <div class="field"><label data-en="Product name">اسم المنتج</label><div class="input"></div></div>
+        <div class="field"><label data-en="Category">القسم</label><div class="input" data-en="Choose a category">اختاري القسم</div></div>
+        <div class="field"><label data-en="Size and price">الحجم والسعر</label><div class="two"><div class="input" data-en="Size">الحجم</div><div class="input" data-en="Price">السعر</div></div>
+          <p style="margin-top:6px;color:var(--accent);font-weight:700" data-en="+ Another size">+ حجم تاني</p></div>
+        <div class="field"><label data-en="Days of notice needed">محتاج كام يوم حجز؟</label><div class="input">0</div></div>
+        <div class="field"><label data-en="English name (optional)">الاسم بالإنجليزي (اختياري)</label><div class="input"></div></div>
+        <span class="btn" style="margin-top:16px" data-en="Save">حفظ</span>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<script>
+  // Preview controls only.
+  const root = document.documentElement;
+  const phones = document.querySelectorAll('.phone');
+  const words = [...document.querySelectorAll('.phone [data-en]')];
+  words.forEach((el) => { el.dataset.ar = el.textContent; });
+
+  function setTheme(theme) {
+    root.dataset.theme = theme;
+    document.querySelectorAll('[data-theme-set]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.themeSet === theme));
+  }
+  function setLang(lang) {
+    words.forEach((el) => { el.textContent = el.dataset[lang]; });
+    phones.forEach((p) => { p.lang = lang; p.dir = lang === 'ar' ? 'rtl' : 'ltr'; });
+    document.querySelectorAll('[data-lang-set]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.langSet === lang));
+  }
+
+  document.querySelector('.switches').addEventListener('click', (event) => {
+    const { themeSet, langSet } = event.target.dataset;
+    if (themeSet) setTheme(themeSet);
+    if (langSet) setLang(langSet);
+  });
+
+  const query = new URLSearchParams(location.search);
+  if (query.get('theme')) setTheme(query.get('theme'));
+  if (query.get('lang')) setLang(query.get('lang'));
+</script>
+</body>
+</html>
