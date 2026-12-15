@@ -1,0 +1,40 @@
+.loader {
+  position: fixed; inset: 0; z-index: 50;
+  display: grid; place-content: center; justify-items: center; gap: 6px;
+  padding: 24px; background: var(--background); color: var(--foreground); text-align: center;
+  opacity: 0; animation: appear 0.25s ease-out 0.3s forwards;
+}
+.art { width: min(62vw, 230px); height: auto; overflow: visible; }
+.ink {
+  fill: none; stroke: var(--primary); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1 2; stroke-dashoffset: 1; opacity: 0;
+}
+.pot { composes: ink; animation: draw 0.7s ease-out 0.3s forwards; }
+.rise { composes: ink; animation: draw 0.4s ease-in 0.9s forwards; }
+.heart { composes: ink; animation: draw 0.6s ease-out 1.25s forwards; }
+.fill { fill: var(--choc); transform: translateY(84px); animation: pour 0.7s cubic-bezier(0.3, 0.7, 0.3, 1) 1.65s forwards; }
+.drizzle {
+  fill: none; stroke: var(--drizzle); stroke-width: 3; stroke-linecap: round;
+  stroke-dasharray: 1 2; stroke-dashoffset: 1; opacity: 0; animation: draw 0.5s ease-in-out 2.25s forwards;
+}
+.chocolate { transform-origin: 100px 66px; animation: beat 1.9s ease-in-out 2.9s infinite; }
+.wisp { fill: none; stroke: var(--primary); stroke-width: 2.4; stroke-linecap: round; opacity: 0; animation: wisp 2.4s ease-in-out 2.6s infinite; }
+.wispLate { composes: wisp; animation-delay: 3.8s; }
+.name { font-family: var(--font-aref), serif; font-weight: 700; font-size: clamp(30px, 9vw, 42px); line-height: 1.6; opacity: 0; animation: up 0.6s ease-out 0.55s forwards; }
+.slogan { font-size: 15px; color: var(--muted-foreground); opacity: 0; animation: up 0.6s ease-out 0.95s forwards; }
+.slow { margin-top: 18px; min-height: 1.6em; font-size: 14px; color: var(--muted-foreground); opacity: 0; animation: up 0.5s ease-out 6s forwards; }
+
+@keyframes appear { to { opacity: 1; } }
+@keyframes draw { 0% { opacity: 0; stroke-dashoffset: 1; } 2% { opacity: 1; } 100% { opacity: 1; stroke-dashoffset: 0; } }
+@keyframes pour { to { transform: translateY(0); } }
+@keyframes up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes beat { 0%, 30%, 100% { transform: scale(1); } 10% { transform: scale(1.06); } 20% { transform: scale(1.01); } }
+@keyframes wisp { 0% { opacity: 0; transform: translateY(8px); } 45% { opacity: 0.55; } 100% { opacity: 0; transform: translateY(-14px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pot, .rise, .heart, .drizzle { animation: none; opacity: 1; stroke-dashoffset: 0; }
+  .fill { animation: none; transform: none; }
+  .name, .slogan { animation: none; opacity: 1; }
+  .chocolate { animation: none; }
+  .wisp, .wispLate { display: none; }
+}
