@@ -1150,6 +1150,8 @@ html[lang='en'] { --font-display: var(--font-cormorant); }
   --color-offer: var(--offer);
   --font-sans: var(--font-tajawal), system-ui, sans-serif;
   --font-heading: var(--font-display), serif;
+  /* Headings only. Tailwind's own values are tighter, and the tails of Aref Ruqaa then touch the next line. */
+  --text-lg--line-height: 1.5; --text-xl--line-height: 1.5; --text-2xl--line-height: 1.5; --text-3xl--line-height: 1.5;
 }
 ```
 
@@ -1655,7 +1657,7 @@ for (const path of ['/', '/menu', '/menu/ready', '/p/names-chocolate', '/about',
 ```
 
 Run: `npm run test:e2e`
-Expected: the new tests FAIL.
+Expected: 4 of the new tests FAIL. The missing product and the sideways scroll tests already pass, because these addresses still show the not-found page.
 
 - [ ] **Step 2: Small pieces**
 

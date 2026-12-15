@@ -1,0 +1,68 @@
+import type { Metadata } from 'next';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
+import { buttonVariants } from '@/components/ui/button';
+import { ListSkeleton } from '@/features/catalog/components/list-skeleton';
+import { PhotoGallery } from '@/features/catalog/components/photo-gallery';
+import { ProductTag } from '@/features/catalog/components/product-tag';
+import { ShareButton } from '@/features/catalog/components/share-button';
+import { VariantList } from '@/features/catalog/components/variant-list';
+import { getCatalog } from '@/features/catalog/queries';
+import { text } from '@/features/catalog/rules';
+import type { Locale } from '@/features/catalog/types';
+import { whatsappUrl } from '@/lib/site';
+import { cn } from '@/lib/utils';
+
+type Props = PageProps<'/[locale]/p/[id]'>;
+
+export async function generateStaticParams() {
+  const { products } = await getCatalog();
+  return products.length ? products.map(({ id }) => ({ id })) : [{ id: '_' }];
+}
+
+async function findProduct(params: Props['params']) {
+  const { id } = await params;
+  const { products } = await getCatalog();
+  return products.find((product) => product.id === id);
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const product = await findProduct(params);
+  if (!product) return {};
+  const locale = (await getLocale()) as Locale;
+  const name = text(product.name, locale);
+  return { title: name, openGraph: { type: 'website', title: name, images: [product.images[0] ?? '/share.png'] } };
+}
+
+export default function ProductPage({ params }: Props) {
+  return (
+    <Suspense fallback={<ListSkeleton />}>
+      <ProductContent params={params} />
+    </Suspense>
+  );
+}
+
+async function ProductContent({ params }: Pick<Props, 'params'>) {
+  const product = await findProduct(params);
+  if (!product) notFound();
+  const locale = (await getLocale()) as Locale;
+  const t = await getTranslations('Product');
+  const name = text(product.name, locale);
+
+  return (
+    <article className="space-y-4">
+      <PhotoGallery images={product.images} name={name} />
+      <h1 className="font-heading text-3xl font-bold">{name}</h1>
+      {product.description ? <p>{text(product.description, locale)}</p> : null}
+      <ProductTag product={product} />
+      <VariantList variants={product.variants} />
+      <div className="flex flex-wrap gap-2">
+        <a href={whatsappUrl(t('askMessage', { name }))} className={cn(buttonVariants(), 'min-h-11 flex-1')}>
+          {t('ask')}
+        </a>
+        <ShareButton title={name} />
+      </div>
+    </article>
+  );
+}

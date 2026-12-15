@@ -95,4 +95,6 @@ html[lang='en'] { --font-display: var(--font-cormorant); }
   --color-offer: var(--offer);
   --font-sans: var(--font-tajawal), system-ui, sans-serif;
   --font-heading: var(--font-display), serif;
+  /* Headings only. Tailwind's own values are tighter, and the tails of Aref Ruqaa then touch the next line. */
+  --text-lg--line-height: 1.5; --text-xl--line-height: 1.5; --text-2xl--line-height: 1.5; --text-3xl--line-height: 1.5;
 }
