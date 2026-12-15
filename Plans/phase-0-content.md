@@ -3,7 +3,7 @@
 **Date:** 15 December 2026
 **Goes with:** [idea.md](idea.md), section 13 (what to ask her) and [technical.md](technical.md), section 13.
 
-No code here. **Phase 1 can start without any of this**: it runs on sample products with «السعر على واتساب» and placeholder pictures.
+No code here. **Phase 1 can start without any of this**: it runs on a built-in menu with placeholder pictures, and a product without a price shows «السعر على واتساب».
 
 | What | Needed by |
 |---|---|
@@ -36,21 +36,27 @@ Paste every key into `.env.local` yourself. Never put one in a plan, a chat or a
 
 ---
 
-## 2. Product sheet (fill this in at the visit)
+## 2. Products and prices
 
-«كيس» and the three box sizes are guesses. Ask her for the real ones. Leave a price empty if she prefers to say it on WhatsApp.
+**In already:** the 62 lines from her WhatsApp group (15 December 2026), in `src/features/catalog/sample.ts`. Every price was compared with the message. To add more, paste the next part of her list into a chat, or add lines to that file in the same way.
+
+**Ask her about these.** The site shows her price and does not guess the rest:
+
+- [ ] Is she happy for her group prices to be on a public site?
+- [ ] «عنب مسلوق ومتنضف» 180 ج: read as ورق عنب. Right? And how much is it, a kilo?
+- [ ] «ملوخية متخرطة فريش» 40 ج and «طحينة خام» 250 ج: how much is it for? The site says «اسأل عن الكمية»
+- [ ] بشاميل، جلاش، رقاق، نجرسكو: cooked, or ready for the oven? They are under أكل بيتي
+- [ ] محاشي by the kilo: cooked, or ready to cook?
+- [ ] How many people is the large نجرسكو tray for?
+- [ ] Which items need notice, and how many days?
+
+**Still without a price.** The three chocolate box sizes are guesses. Leave a price empty if she prefers to say it on WhatsApp.
 
 | المنتج | القسم | الأحجام والأسعار | محتاج كام يوم حجز؟ | صورة حقيقية؟ |
 |---|---|---|---|---|
-| بسلة | جاهز على التسوية | كيس: | | |
-| بسلة وجزر | جاهز على التسوية | كيس: | | |
-| كوسة متقورة للمحشي | جاهز على التسوية | كيس: | | |
-| فلفل متقور للمحشي | جاهز على التسوية | كيس: | | |
-| بطاطس متقورة للمحشي | جاهز على التسوية | كيس: | | |
 | المكعبات البمبي (لانشون؟) | جاهز على التسوية | | | |
 | شوكولاتة بالأسامي | شوكولاتة وهدايا | صغيرة: / وسط: / كبيرة: | | |
 | بوكيه ورد شوكولاتة | شوكولاتة وهدايا | | | |
-| | أكل بيتي | | | |
 | | أكل صحي | | | |
 | | حلويات | | | |
 

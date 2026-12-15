@@ -2394,6 +2394,18 @@ git commit -m "chore: add Storybook for shared catalog parts"
 
 ---
 
+### Added on 15 December 2026: her real products and prices
+
+The user got her price list from her WhatsApp group before the first deploy, so it went into phase 1. The code blocks above show the first version; the files are right where they differ.
+
+- `src/features/catalog/sample.ts`: 60 products, 58 with her prices, and a new category محاشي. `sample.test.ts` checks ids, categories and a few prices. `npm run seed` copies this menu to MongoDB, so seed only once it is complete enough.
+- `product-row-view.tsx`: a product with one size shows it beside the price, for example «140 ج.م · كيلو صافي».
+- `category-chips.tsx`: the row starts at the chosen category, because four categories no longer fit on a phone. This is `scroll-initial-target`, checked in Chrome only. Browsers without it start at the first chip.
+- `e2e/browse.spec.ts`: 20 tests. New ones cover a product without a price and the chosen chip.
+- Questions for her are in [phase-0-content.md](phase-0-content.md), section 2.
+
+---
+
 ### Task 8: Preview on a real phone
 
 **Files:** none
@@ -2424,7 +2436,7 @@ Result on 15 December 2026, on this computer:
 
 Pushing and deploying need a clear yes. Remind them once that Vercel's free plan is for non-commercial use (see `technical.md`, section 3).
 
-- [ ] **Step 4: Push the branch**
+- [x] **Step 4: Push the branch**
 
 ```bash
 git push -u origin phase-1-browse
@@ -2432,6 +2444,7 @@ git push -u origin phase-1-browse
 
 - [ ] **Step 5: The user connects the repository in their Vercel dashboard**
 
+- **Before connecting:** `main` has no app in it until this branch is merged, and the first deploy builds `main`.
 - **Project name:** type one, for example `sonaa-el-saada`. The repository is called `-`, which does not work as a name.
 - **Framework:** Next.js (detected).
 - **Environment variables:** `NEXT_PUBLIC_SITE_URL` with the project's full `https://` address, and `MONGODB_URI` if Atlas is ready. Share pictures use the first one. It is fixed when the site is built, so redeploy after changing it.

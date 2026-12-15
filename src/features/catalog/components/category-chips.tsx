@@ -6,9 +6,10 @@ import type { Category, Locale } from '../types';
 export function CategoryChips({ categories, current }: { categories: Category[]; current?: string }) {
   const locale = useLocale() as Locale;
   const t = useTranslations('Menu');
+  // The row starts scrolled to the chosen chip. Browsers without this property start at the first one.
   const chip = (active: boolean) =>
     `flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm font-medium ${
-      active ? 'bg-primary text-primary-foreground' : 'bg-card'
+      active ? 'bg-primary text-primary-foreground [scroll-initial-target:nearest]' : 'bg-card'
     }`;
 
   return (

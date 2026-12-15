@@ -57,20 +57,34 @@ test('home shows only categories that have products', async ({ page }) => {
   await expect(main.getByRole('link', { name: 'حلويات', exact: true })).toHaveCount(0);
 });
 
-test('category to product, with no invented price', async ({ page }) => {
+test('category to product, with the price and what it is for', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('main').getByRole('link', { name: 'جاهز على التسوية' }).click();
   await expect(page).toHaveURL(/\/menu\/ready$/);
-  await page.getByRole('link', { name: /بسلة وجزر/ }).click();
+  await page.getByRole('link', { name: /بسلة وجزر.*140 ج\.م.*كيلو صافي/ }).click();
   await expect(page).toHaveURL(/\/p\/peas-carrots$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('بسلة وجزر');
+  await expect(page.getByRole('main')).toContainText('140 ج.م');
+});
+
+test('a product without a price says so', async ({ page }) => {
+  await page.goto('/p/names-chocolate');
   await expect(page.getByRole('main')).toContainText('السعر على واتساب');
+  await expect(page.getByRole('main')).not.toContainText('ج.م');
+});
+
+test('the chosen category chip is in view', async ({ page }) => {
+  for (const path of ['/menu/chocolate', '/en/menu/chocolate']) {
+    await page.goto(path);
+    const name = path.startsWith('/en') ? 'Chocolate and gifts' : 'شوكولاتة وهدايا';
+    await expect(page.getByRole('main').getByRole('link', { name })).toBeInViewport({ ratio: 0.95 }); // not 1: positions round by under a pixel
+  }
 });
 
 test('search forgives spelling', async ({ page }) => {
   await page.goto('/menu');
   await page.getByRole('searchbox').fill('بسله');
-  await expect(page.getByRole('link', { name: /بسلة/ })).toHaveCount(2);
+  await expect(page.getByRole('link', { name: /بسلة/ })).toHaveCount(3);
   await page.getByRole('searchbox').fill('زززز');
   await expect(page.getByText('مفيش حاجة بالاسم ده')).toBeVisible();
 });

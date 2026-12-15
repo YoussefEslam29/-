@@ -1,6 +1,6 @@
 # صُنّاع السعادة — Website Plan
 
-**Status:** ready to build, prices still to collect · **Date:** 14 December 2026, updated 15 December 2026
+**Status:** phase 1 built, first price list in, more products still to come · **Date:** 14 December 2026, updated 15 December 2026
 **What this file is:** the plan from the users' side: who uses the site, what they do, and how it looks and feels. The technical plan comes in a separate file in this folder.
 
 ---
@@ -41,7 +41,9 @@ Seen on the [Facebook page](https://www.facebook.com/profile.php?id=615781446327
 
 Her cover picture also promises **home meals** (أكلات بيتية), but none of the 8 photos shows one.
 
-**Categories to start with:** أكل بيتي، جاهز على التسوية، أكل صحي، شوكولاتة وهدايا، حلويات. Each one appears on the site once it has a product. «أكل صحي» comes from your first note; ask her what goes in it.
+**First price list, 15 December 2026.** The user copied 62 lines from her WhatsApp group: ready vegetables, محاشي, and cooked or ready-to-cook dishes. They are in `src/features/catalog/sample.ts`, as 58 products with her prices. Chocolate has no prices yet. She sells much more than this list, so more will follow. What to confirm with her is in [phase-0-content.md](phase-0-content.md), section 2.
+
+**Categories to start with:** أكل بيتي، جاهز على التسوية، محاشي، أكل صحي، شوكولاتة وهدايا، حلويات. Each one appears on the site once it has a product. «أكل صحي» comes from your first note; ask her what goes in it.
 
 ---
 
@@ -307,7 +309,7 @@ A small **المزيد** button lets her add a product or a category if she want
 
 The sheet to fill in is in [phase-0-content.md](phase-0-content.md).
 
-- [ ] Every product with its sizes and prices
+- [ ] Every product with its sizes and prices (first list in on 15 December 2026, the rest to come)
 - [ ] The photos that already have prices on them
 - [ ] Which items need notice, and how many days
 - [ ] Real photos of chocolate and home meals
@@ -344,7 +346,7 @@ No launch date is set.
 
 ## 16. Still open
 
-1. Prices and sizes.
+1. The rest of her products and prices, and the sizes her first list leaves out.
 2. Domain name, and the English spelling of the brand.
 3. What the pink cubes in the bags are.
 4. Who adds new products day to day, you or her.
