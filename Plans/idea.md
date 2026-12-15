@@ -1,6 +1,6 @@
 # صُنّاع السعادة — Website Plan
 
-**Status:** draft for your review · **Date:** 14 December 2026
+**Status:** ready to build, prices still to collect · **Date:** 14 December 2026, updated 15 December 2026
 **What this file is:** the plan from the users' side: who uses the site, what they do, and how it looks and feels. The technical plan comes in a separate file in this folder.
 
 ---
@@ -40,6 +40,8 @@ Seen on the [Facebook page](https://www.facebook.com/profile.php?id=615781446327
 | Chocolate flower bouquet card | Chocolate and gifts | Labelled "AI content" | To collect |
 
 Her cover picture also promises **home meals** (أكلات بيتية), but none of the 8 photos shows one.
+
+**Categories to start with:** أكل بيتي، جاهز على التسوية، أكل صحي، شوكولاتة وهدايا، حلويات. Each one appears on the site once it has a product. «أكل صحي» comes from your first note; ask her what goes in it.
 
 ---
 
@@ -302,6 +304,8 @@ A small **المزيد** button lets her add a product or a category if she want
 ---
 
 ## 13. What to collect from her (one visit)
+
+The sheet to fill in is in [phase-0-content.md](phase-0-content.md).
 
 - [ ] Every product with its sizes and prices
 - [ ] The photos that already have prices on them

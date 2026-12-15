@@ -6,6 +6,8 @@ A menu site for a home kitchen in Alexandria that writes the client's order into
 
 That file comes from Next.js and points to its own docs in `node_modules/next/dist/docs/`. It does not exist until the app is scaffolded. Read the matching guide there before writing Next.js code.
 
+**Now:** phase 1, `Plans/phase-1-browse.md`. Change this line when a phase is finished.
+
 ## Read before you build
 
 | File | What it decides |
@@ -13,14 +15,15 @@ That file comes from Next.js and points to its own docs in `node_modules/next/di
 | `Plans/technical.md` | Tools, folders, data, sign-in, safety |
 | `Plans/idea.md` | What the site does, and the wording |
 | `Plans/design/DESIGN.md` | Colours, fonts, shapes, motion |
-| `Plans/phase-*.md` | The steps for the current phase |
+| `Plans/phase-*.md` | The steps for the current phase. `phase-0-content.md` holds the accounts, the price sheet and how to prepare photos |
 
 Each phase gets its own plan file before its code is written. Build only what the current phase plan lists.
 
 ## Already decided
 
-`Plans/technical.md` wins over `D:\4) projects\inst.md` and over any skill. In particular:
+`Plans/technical.md` wins over `D:\4) projects\inst.md`, over the Obsidian note and over any skill. In particular:
 
+- The stack is Next.js and MongoDB, confirmed on 15 December 2026. Ignore the Nuxt, Cloudflare, D1, R2 and Bun lines in the Obsidian note.
 - Sign-in is **Better Auth**, not NextAuth / Auth.js.
 - Code lives in `src/`, grouped by feature in `src/features/`.
 - Language routing is in `src/proxy.ts`, not `middleware.ts`.
@@ -37,9 +40,15 @@ Each phase gets its own plan file before its code is written. Build only what th
 - Arabic is warm, simple Egyptian. Command verbs on buttons are correct here: «ابعت الطلب على واتساب». Do not change them to formal Arabic, and never add letter spacing to Arabic.
 - Tap targets are at least 44 px.
 - Tailwind also scans `.claude/` and `Plans/` and ships classes it finds there. Right after `@import "tailwindcss";` in `src/app/globals.css`, keep `@source not "../../.claude";` and `@source not "../../Plans";`.
+- `turbopack.rules` in `next.config.ts` compiles Tailwind. Remove it and the build still passes, with no styles.
+- Add classes to `buttonVariants()` only through `cn()`: `cn(buttonVariants(), 'min-h-11')`. Glued in a template string, outline buttons lose their border in light mode.
+- A page that sets `openGraph` must name a picture too, or its shared link has none.
 - Money is whole piastres. Dates follow Cairo time.
 - Never invent a price, a review or a product photo. A missing price shows «السعر على واتساب».
 - Never store a client's name, phone or address on the server.
+- Photos from her phone can hold her home's location. Run them through the step in `phase-0-content.md` before they enter the repository.
+- The user fills in `.env.local`. Never open or print it.
+- Keep the pinned package versions until a phase is done, even if Next.js suggests an upgrade.
 
 ## Skills
 

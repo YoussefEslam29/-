@@ -70,7 +70,7 @@ spacing:
 
 ## Colors
 
-Chocolate and gold, taken from her logo. Light mode is warm cream with deep gold, so gold text stays readable. Dark mode is cocoa brown with brighter gold. Never pure black or pure white. Rose is only for offers and gifts.
+Chocolate and gold, taken from her logo. Light mode is warm cream with deep gold, so gold text stays readable. Dark mode is cocoa brown with brighter gold. Never pure black or pure white. Rose is only for offers, gifts and the small outlined tags: عرض، خلص النهارده، محتاج حجز.
 
 ## Typography
 

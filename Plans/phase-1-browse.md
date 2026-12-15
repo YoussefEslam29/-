@@ -8,6 +8,8 @@
 
 **Tech Stack:** Next.js 16.5.1 (App Router, Cache Components), TypeScript, Tailwind CSS 4, shadcn 4.24.1, next-intl 4.17.2, next-themes 0.4.6, Mongoose 9.13.4, Vitest 5.1.2, Playwright 1.66.0, Storybook 11.0.5.
 
+**Trial run:** on 15 December 2026 tasks 1 to 7 were run in a throwaway folder with the same kind of Arabic path, on sample data. What broke was fixed below and run again, and every check passed. Not tried: a real Atlas database, her real photos, Vercel, a real phone.
+
 **Spec:** [idea.md](idea.md) and [technical.md](technical.md). Looks: [design/DESIGN.md](design/DESIGN.md) and [design/loading-screen.html](design/loading-screen.html).
 
 ## Global Constraints
@@ -24,6 +26,8 @@
 - All commands run in Git Bash from the repository root.
 - Commit at the end of each task. **Push or deploy only when the user says so.**
 - The WhatsApp number is `201210582937`.
+- Keep the pinned versions until the phase is done, even if Next.js prints an upgrade reminder.
+- Join `buttonVariants()` with other classes through `cn()`, never by gluing strings. Glued strings lose the border of outline buttons in light mode.
 
 ## Not in this phase
 
@@ -37,6 +41,8 @@ Cart and WhatsApp order (phase 3), sign-in and dashboard (phase 2), today's dish
 | A MongoDB Atlas connection string in `.env.local` | Task 3, last step | No, sample data is used |
 | A Vercel project connected to the GitHub repository | Task 8 | Only the preview deploy |
 
+How to get each one is in [phase-0-content.md](phase-0-content.md).
+
 ## File map
 
 ```
@@ -45,6 +51,8 @@ src/i18n/{routing,navigation,request}.ts
 src/messages/{ar,en}.json            every visible word
 src/app/fonts.ts                     the three fonts
 src/app/globals.css                  theme colours
+src/app/icon.svg                     tab icon
+public/share.png                     picture shown when a link is shared
 src/app/[locale]/layout.tsx          html, fonts, providers
 src/app/[locale]/loading.tsx         loading screen
 src/app/[locale]/(site)/             layout, home, menu, category, product, about, error, not-found,
@@ -53,7 +61,7 @@ src/components/site/                 header, footer, bottom bar, buttons, photo,
 src/features/catalog/                types, rules, sample data, sources, queries, components
 src/lib/{db,money,site}.ts
 src/models/{category,product}.ts
-scripts/seed.ts
+scripts/{seed,share-image}.ts
 e2e/browse.spec.ts
 ```
 
@@ -86,14 +94,20 @@ cp -r "$tmp/sonaa/." .
 npm install
 ```
 
-Expected: `package.json` at the root with `"name": "sonaa"`, and `Plans/`, `LICENSE` and `.gitattributes` untouched.
+Expected: `package.json` at the root with `"name": "sonaa"`, a new `AGENTS.md`, and `Plans/`, `.claude/`, `LICENSE` and `.gitattributes` untouched. Keep `AGENTS.md`: `.claude/CLAUDE.md` loads it.
+
+`npm install` may warn that some install scripts were not run. Everything in this phase worked without them, so do not approve them.
+
+Look at the new `next.config.ts`: its `turbopack.rules` entry is what compiles Tailwind. Task 4 edits this file and must keep that entry.
 
 - [ ] **Step 3: Install the libraries for this phase**
 
 ```bash
 npm install next-intl@4.17.2 next-themes@0.4.6 mongoose@9.13.4
-npm install -D vitest@5.1.2 @playwright/test@1.66.0 tsx@4.23.16
+npm install -D vitest@5.1.2 @playwright/test@1.66.0 tsx@4.23.16 @types/node@24
 ```
+
+`@types/node@24` is needed: the scaffold asks for version 20, and Vitest 5 refuses to install next to it.
 
 - [ ] **Step 4: Add scripts and environment example**
 
@@ -102,7 +116,7 @@ npm pkg set scripts.test="vitest run" \
   scripts.typecheck="next typegen && tsc --noEmit" \
   scripts.test:e2e="playwright test" \
   scripts.seed="tsx --env-file=.env.local scripts/seed.ts"
-printf '\n!.env.example\n' >> .gitignore
+printf '\n!.env.example\n\n# tests and personal settings\n/test-results/\n/playwright-report/\n/.claude/settings.local.json\n' >> .gitignore
 ```
 
 Create `.env.example`:
@@ -113,6 +127,21 @@ MONGODB_URI=
 # Set to "sample" to ignore MONGODB_URI
 CATALOG_SOURCE=
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
+```
+
+Replace `README.md` with:
+
+```md
+# صُنّاع السعادة
+
+Menu site for a home kitchen in Alexandria. It writes the order into WhatsApp.
+
+    npm install
+    npm run dev          # http://localhost:3000, on sample data
+    npm test             # rules
+    npm run test:e2e     # browser tests, needs Google Chrome
+
+Settings go in `.env.local`; the names are in `.env.example`. Plans are in `Plans/`.
 ```
 
 - [ ] **Step 5: Configure Vitest**
@@ -455,6 +484,8 @@ Expected: FAIL, modules not found.
 
 - [ ] **Step 3: Sample data (only products seen on her page, no prices)**
 
+Categories without products stay hidden by themselves, so the empty ones here are safe.
+
 Create `src/features/catalog/sample.ts`:
 
 ```ts
@@ -486,8 +517,9 @@ export const sampleCatalog: Catalog = {
   categories: [
     category('home', 1, 'أكل بيتي', 'Home meals'),
     category('ready', 2, 'جاهز على التسوية', 'Ready to cook'),
-    category('chocolate', 3, 'شوكولاتة وهدايا', 'Chocolate and gifts'),
-    category('sweets', 4, 'حلويات', 'Sweets'),
+    category('healthy', 3, 'أكل صحي', 'Healthy food'),
+    category('chocolate', 4, 'شوكولاتة وهدايا', 'Chocolate and gifts'),
+    category('sweets', 5, 'حلويات', 'Sweets'),
   ],
   products: [
     product('peas', 'ready', 'بسلة', 'Green peas'),
@@ -502,7 +534,7 @@ export const sampleCatalog: Catalog = {
 };
 ```
 
-If her real photos are in `public/photos/`, add their paths to the matching product's `images`, for example `images: ['/photos/peas.jpg']`.
+If her real photos are in `public/photos/`, add their paths to the matching product's `images`, for example `images: ['/photos/peas.jpg']`. Prepare them first as described in [phase-0-content.md](phase-0-content.md): phone photos can carry the location of her home.
 
 - [ ] **Step 4: Mappers and source choice**
 
@@ -665,7 +697,8 @@ export async function loadFromMongo(): Promise<Catalog> {
   await connectDb();
   const [categories, products] = await Promise.all([
     CategoryModel.find().lean(),
-    ProductModel.find().lean(),
+    // Oldest first. Without a sort MongoDB promises no order, so the menu could shuffle.
+    ProductModel.find().sort({ createdAt: 1, _id: 1 }).lean(),
   ]);
   return {
     categories: (categories as unknown as RawCategory[]).map(toCategory),
@@ -725,8 +758,12 @@ Expected: all pass.
 
 - [ ] **Step 8: Seed the real database (only if the user has added `MONGODB_URI` to `.env.local`)**
 
+The user pastes the connection string into `.env.local`. Do not open or print that file. The string must name the database (`…mongodb.net/sonaa?…`); without a name everything lands in a database called `test`.
+
 Run: `npm run seed`
 Expected: `Added 7 products.`
+
+The menu is cached for about an hour, so a change made by hand in Atlas does not show at once. Run `npm run build` again to see it.
 
 - [ ] **Step 9: Commit**
 
@@ -742,7 +779,7 @@ git commit -m "feat: load the catalog from MongoDB or sample data"
 **Files:**
 - Create: `src/i18n/{routing,navigation,request}.ts`, `src/proxy.ts`, `src/messages/{ar,en}.json`, `src/app/fonts.ts`, `src/app/[locale]/layout.tsx`, `src/app/[locale]/(site)/page.tsx` (temporary), `src/components/theme-provider.tsx`, `playwright.config.ts`, `e2e/browse.spec.ts`
 - Modify: `next.config.ts`, `src/app/globals.css`
-- Delete: `src/app/layout.tsx`, `src/app/page.tsx`
+- Delete: `src/app/layout.tsx`, `src/app/page.tsx`, the scaffold's pictures in `public/`
 
 **Interfaces:**
 - Produces: `routing`, `Link`, `usePathname` from `@/i18n/navigation`; message namespaces `Meta, Nav, Home, Menu, Product, About, Errors, Splash`; Tailwind colours `bg-background, bg-card, text-primary, text-muted-foreground, text-offer`; `font-heading`
@@ -765,7 +802,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: './e2e',
-  use: { baseURL: 'http://localhost:3100' },
+  // Uses the Google Chrome already on the computer, so no browser is downloaded.
+  use: { baseURL: 'http://localhost:3100', channel: 'chrome' },
   // An English browser proves that Arabic is still the default.
   projects: [{ name: 'phone', use: { ...devices['Pixel 7'], locale: 'en-US' } }],
   webServer: {
@@ -796,14 +834,10 @@ test('/en is English and left to right', async ({ page }) => {
 });
 ```
 
-Ask the user before downloading the test browser, then run:
-
-```bash
-npx playwright install chromium
-npm run test:e2e
-```
-
+Run: `npm run test:e2e`
 Expected: FAIL, the heading and `dir` attribute are missing.
+
+On a computer without Chrome, remove `channel` and ask the user before running `npx playwright install chromium`.
 
 - [ ] **Step 3: Language routing**
 
@@ -813,7 +847,14 @@ Expected: FAIL, the heading and `dir` attribute are missing.
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 
-const nextConfig: NextConfig = { cacheComponents: true };
+const nextConfig: NextConfig = {
+  cacheComponents: true,
+  partialPrefetching: true,
+  // Tailwind is compiled here. Without this rule the build passes but the site has no styles.
+  turbopack: {
+    rules: { '*.css': { loaders: ['@tailwindcss/turbopack'], as: '*.css' } },
+  },
+};
 
 export default createNextIntlPlugin()(nextConfig);
 ```
@@ -1002,7 +1043,13 @@ export function ThemeProvider({ children, ...props }: ComponentProps<typeof Next
 }
 ```
 
-`src/app/[locale]/layout.tsx` (delete `src/app/layout.tsx` and `src/app/page.tsx`):
+Delete the scaffold's page, layout and pictures:
+
+```bash
+rm src/app/layout.tsx src/app/page.tsx public/{file,globe,next,vercel,window}.svg
+```
+
+`src/app/[locale]/layout.tsx`:
 
 ```tsx
 import type { Metadata } from 'next';
@@ -1024,6 +1071,8 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
     title: { default: t('title'), template: `%s | ${t('title')}` },
     description: t('description'),
+    // Pages that set their own openGraph must name a picture again: it replaces this whole object.
+    openGraph: { type: 'website', title: t('title'), description: t('description'), images: ['/share.png'] },
   };
 }
 
@@ -1058,7 +1107,14 @@ export default function HomePage() {
 
 - [ ] **Step 6: Colours**
 
-In `src/app/globals.css`, delete the `:root { … }` and `.dark { … }` blocks that shadcn wrote, and append:
+Tailwind also reads the skills and the plans and ships every class it finds there (54 KB of CSS instead of 31 KB in the trial run). In `src/app/globals.css`, right after `@import "tailwindcss";`, add:
+
+```
+@source not "../../.claude";
+@source not "../../Plans";
+```
+
+Then delete the `:root { … }` and `.dark { … }` blocks that shadcn wrote in `src/app/globals.css`, and append:
 
 ```css
 :root {
@@ -1101,6 +1157,8 @@ html[lang='en'] { --font-display: var(--font-cormorant); }
 
 Run: `npm run test:e2e`
 Expected: 2 pass.
+
+Then run `npm run dev` and open the home page: the background must be cream and the text in Aref Ruqaa. The tests pass even when no styles load, so look.
 
 - [ ] **Step 8: Commit**
 
@@ -1308,7 +1366,7 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { site, whatsappUrl } from '@/lib/site';
 
-const link = 'flex min-h-11 items-center underline-offset-4 hover:underline';
+const link = 'flex min-h-11 min-w-11 items-center underline-offset-4 hover:underline';
 
 export function Footer() {
   const t = useTranslations('About');
@@ -1360,8 +1418,9 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
 import { useTranslations } from 'next-intl';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { whatsappUrl } from '@/lib/site';
+import { cn } from '@/lib/utils';
 
-export default function ErrorPage({ reset }: { error: Error; reset: () => void }) {
+export default function ErrorPage({ retry }: { error: unknown; retry: () => void }) {
   const t = useTranslations('Errors');
   const nav = useTranslations('Nav');
 
@@ -1369,8 +1428,8 @@ export default function ErrorPage({ reset }: { error: Error; reset: () => void }
     <div className="flex flex-col items-center gap-4 py-16 text-center">
       <h1 className="font-heading text-2xl font-bold">{t('title')}</h1>
       <p className="text-muted-foreground">{t('text')}</p>
-      <a href={whatsappUrl()} className={`${buttonVariants()} min-h-11`}>{nav('whatsapp')}</a>
-      <Button variant="outline" className="min-h-11" onClick={reset}>{t('retry')}</Button>
+      <a href={whatsappUrl()} className={cn(buttonVariants(), 'min-h-11')}>{nav('whatsapp')}</a>
+      <Button variant="outline" className="min-h-11" onClick={() => retry()}>{t('retry')}</Button>
     </div>
   );
 }
@@ -1382,6 +1441,7 @@ export default function ErrorPage({ reset }: { error: Error; reset: () => void }
 import { useTranslations } from 'next-intl';
 import { buttonVariants } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
+import { cn } from '@/lib/utils';
 
 export default function NotFound() {
   const t = useTranslations('Errors');
@@ -1390,7 +1450,7 @@ export default function NotFound() {
     <div className="flex flex-col items-center gap-4 py-16 text-center">
       <h1 className="font-heading text-2xl font-bold">{t('notFoundTitle')}</h1>
       <p className="text-muted-foreground">{t('notFoundText')}</p>
-      <Link href="/" className={`${buttonVariants()} min-h-11`}>{t('backHome')}</Link>
+      <Link href="/" className={cn(buttonVariants(), 'min-h-11')}>{t('backHome')}</Link>
     </div>
   );
 }
@@ -1529,7 +1589,9 @@ git commit -m "feat: add header, bottom bar, footer, error pages and loading scr
 ### Task 6: Home, menu, category, product and about pages
 
 **Files:**
-- Create: `src/components/site/photo.tsx`, `src/features/catalog/components/{price-label,product-row-view,product-row,category-box,category-chips,product-search,variant-list,share-button,list-skeleton}.tsx`
+- Create: `src/app/icon.svg`, `public/share.png`, `scripts/share-image.ts`
+- Delete: `src/app/favicon.ico` (the Next.js logo)
+- Create: `src/components/site/photo.tsx`, `src/features/catalog/components/{price-label,product-tag,photo-gallery,product-row-view,product-row,category-box,category-chips,product-search,variant-list,share-button,list-skeleton}.tsx`
 - Create: `src/app/[locale]/(site)/{menu/page,menu/[category]/page,p/[id]/page,about/page}.tsx`
 - Modify: `src/app/[locale]/(site)/page.tsx`, `e2e/browse.spec.ts`
 
@@ -1571,6 +1633,14 @@ test('search forgives spelling', async ({ page }) => {
 test('a missing product says so', async ({ page }) => {
   await page.goto('/p/does-not-exist');
   await expect(page.getByRole('heading', { name: 'الصفحة دي مش موجودة' })).toBeVisible();
+});
+
+test('shared links carry a name and a picture', async ({ page }) => {
+  for (const [path, title] of [['/', 'صُنّاع السعادة'], ['/p/peas', 'بسلة']]) {
+    await page.goto(path);
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', title);
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /share\.png$/);
+  }
 });
 
 for (const path of ['/', '/menu', '/menu/ready', '/p/names-chocolate', '/about', '/en']) {
@@ -1626,17 +1696,58 @@ export function PriceLabel({ summary }: { summary: PriceSummary }) {
 }
 ```
 
+`src/features/catalog/components/product-tag.tsx` (the rose pill from the mockup):
+
+```tsx
+import { useTranslations } from 'next-intl';
+import type { Product } from '../types';
+
+export function ProductTag({ product }: { product: Product }) {
+  const t = useTranslations('Product');
+  if (!product.soldOut && product.noticeDays === 0) return null;
+
+  return (
+    <span className="inline-block rounded-full border border-offer px-2.5 py-0.5 text-xs font-bold text-offer">
+      {product.soldOut ? t('soldOut') : t('notice', { days: product.noticeDays })}
+    </span>
+  );
+}
+```
+
+`src/features/catalog/components/photo-gallery.tsx`:
+
+```tsx
+import { Photo } from '@/components/site/photo';
+
+/** One photo fills the width. With more, the next one peeks in so people know to swipe. */
+export function PhotoGallery({ images, name }: { images: string[]; name: string }) {
+  const photos = images.length > 0 ? images : [undefined];
+  const width = photos.length > 1 ? 'w-[88%]' : 'w-full';
+
+  return (
+    <ul className="flex snap-x snap-mandatory gap-2 overflow-x-auto">
+      {photos.map((src, index) => (
+        <li key={src ?? 'placeholder'}
+          className={`relative aspect-[4/3] shrink-0 snap-center overflow-hidden rounded-3xl ${width}`}>
+          <Photo src={src} alt={index === 0 ? name : `${name} ${index + 1}`} sizes="(max-width: 768px) 100vw, 768px" />
+        </li>
+      ))}
+    </ul>
+  );
+}
+```
+
 `src/features/catalog/components/product-row-view.tsx`:
 
 ```tsx
-import { useLocale, useTranslations } from 'next-intl';
+import { useLocale } from 'next-intl';
 import { Photo } from '@/components/site/photo';
 import { priceSummary, text } from '../rules';
 import type { Locale, Product } from '../types';
 import { PriceLabel } from './price-label';
+import { ProductTag } from './product-tag';
 
 export function ProductRowView({ product }: { product: Product }) {
-  const t = useTranslations('Product');
   const locale = useLocale() as Locale;
   const name = text(product.name, locale);
 
@@ -1648,7 +1759,7 @@ export function ProductRowView({ product }: { product: Product }) {
       <div className="min-w-0">
         <p className="text-base font-bold">{name}</p>
         <p className="text-sm"><PriceLabel summary={priceSummary(product)} /></p>
-        {product.soldOut ? <p className="text-sm text-offer">{t('soldOut')}</p> : null}
+        <ProductTag product={product} />
       </div>
     </div>
   );
@@ -1813,8 +1924,13 @@ export function ShareButton({ title }: { title: string }) {
       await navigator.share({ title, url }).catch(() => {});
       return;
     }
-    await navigator.clipboard.writeText(url);
-    setCopied(true);
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+    } catch {
+      // The browsers inside Facebook and similar apps may block both. WhatsApp still works.
+      window.location.href = `https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`;
+    }
   }
 
   return (
@@ -1840,7 +1956,59 @@ export function ListSkeleton() {
 }
 ```
 
-- [ ] **Step 3: Pages**
+- [ ] **Step 3: Tab icon and share picture**
+
+Clients arrive from links sent on WhatsApp and Facebook, so a link without a picture looks broken. Both pictures reuse the chocolate heart of the loading screen.
+
+`src/app/icon.svg`:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#fbf6ec"/>
+  <path transform="translate(-21 -1) scale(0.53)" fill="#4a2c1d" stroke="#8a6a1f" stroke-width="6" stroke-linejoin="round"
+    d="M100 102 C72 86 52 68 57 46 C62 26 90 24 100 48 C110 24 138 26 143 46 C148 68 128 86 100 102 Z"/>
+</svg>
+```
+
+`scripts/share-image.ts`:
+
+```ts
+import { chromium } from '@playwright/test';
+
+// A browser draws it because Next.js's own image generator does not join Arabic letters reliably.
+const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Tajawal:wght@500&display=block">
+<style>
+  body { margin: 0; width: 1200px; height: 630px; display: grid; place-content: center; justify-items: center;
+         background: #fbf6ec; color: #2b1b14; box-shadow: inset 0 0 0 14px #fbf6ec, inset 0 0 0 17px #8a6a1f; }
+  svg { width: 210px; }
+  h1 { font: 700 112px/1.5 'Aref Ruqaa'; margin: 0; color: #8a6a1f; }
+  p { font: 500 44px/1.5 'Tajawal'; margin: 0; }
+</style></head><body>
+<svg viewBox="50 24 100 84"><path fill="#4a2c1d" stroke="#8a6a1f" stroke-width="3"
+  d="M100 102 C72 86 52 68 57 46 C62 26 90 24 100 48 C110 24 138 26 143 46 C148 68 128 86 100 102 Z"/></svg>
+<h1>صُنّاع السعادة</h1><p>حلويات شوكولاتة وأكلات بيتية</p></body></html>`;
+
+async function main() {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+  await page.setContent(html, { waitUntil: 'networkidle' });
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: 'public/share.png' });
+  await browser.close();
+}
+
+main();
+```
+
+```bash
+rm src/app/favicon.ico
+npx tsx scripts/share-image.ts
+```
+
+Open `public/share.png` and show it to the user: the letters must be joined and in Aref Ruqaa.
+
+- [ ] **Step 4: Pages**
 
 `src/app/[locale]/(site)/page.tsx`:
 
@@ -1852,6 +2020,7 @@ import { ProductRow } from '@/features/catalog/components/product-row';
 import { getCatalog } from '@/features/catalog/queries';
 import { Link } from '@/i18n/navigation';
 import { whatsappUrl } from '@/lib/site';
+import { cn } from '@/lib/utils';
 
 export default async function HomePage() {
   const t = await getTranslations('Home');
@@ -1872,7 +2041,7 @@ export default async function HomePage() {
       <section>
         <h2 className="font-heading text-2xl font-bold">{t('fromKitchen')}</h2>
         <ul>{products.slice(0, 4).map((product) => <ProductRow key={product.id} product={product} />)}</ul>
-        <Link href="/menu" className={`${buttonVariants({ variant: 'outline' })} min-h-11 w-full`}>
+        <Link href="/menu" className={cn(buttonVariants({ variant: 'outline' }), 'min-h-11 w-full')}>
           {t('seeMenu')}
         </Link>
       </section>
@@ -1880,7 +2049,7 @@ export default async function HomePage() {
       <section className="rounded-3xl border border-primary bg-card p-5 text-center">
         <h2 className="font-heading text-2xl font-bold">{t('customTitle')}</h2>
         <p className="mb-3 text-muted-foreground">{t('customText')}</p>
-        <a href={whatsappUrl(t('customMessage'))} className={`${buttonVariants()} min-h-11`}>
+        <a href={whatsappUrl(t('customMessage'))} className={cn(buttonVariants(), 'min-h-11')}>
           {t('customButton')}
         </a>
       </section>
@@ -1986,15 +2155,17 @@ import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { Photo } from '@/components/site/photo';
 import { buttonVariants } from '@/components/ui/button';
 import { ListSkeleton } from '@/features/catalog/components/list-skeleton';
+import { PhotoGallery } from '@/features/catalog/components/photo-gallery';
+import { ProductTag } from '@/features/catalog/components/product-tag';
 import { ShareButton } from '@/features/catalog/components/share-button';
 import { VariantList } from '@/features/catalog/components/variant-list';
 import { getCatalog } from '@/features/catalog/queries';
 import { text } from '@/features/catalog/rules';
 import type { Locale } from '@/features/catalog/types';
 import { whatsappUrl } from '@/lib/site';
+import { cn } from '@/lib/utils';
 
 type Props = PageProps<'/[locale]/p/[id]'>;
 
@@ -2014,7 +2185,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!product) return {};
   const locale = (await getLocale()) as Locale;
   const name = text(product.name, locale);
-  return { title: name, openGraph: { title: name, images: product.images.slice(0, 1) } };
+  return { title: name, openGraph: { type: 'website', title: name, images: [product.images[0] ?? '/share.png'] } };
 }
 
 export default function ProductPage({ params }: Props) {
@@ -2034,16 +2205,13 @@ async function ProductContent({ params }: Pick<Props, 'params'>) {
 
   return (
     <article className="space-y-4">
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl">
-        <Photo src={product.images[0]} alt={name} sizes="(max-width: 768px) 100vw, 768px" />
-      </div>
+      <PhotoGallery images={product.images} name={name} />
       <h1 className="font-heading text-3xl font-bold">{name}</h1>
       {product.description ? <p>{text(product.description, locale)}</p> : null}
-      {product.soldOut ? <p className="font-bold text-offer">{t('soldOut')}</p> : null}
-      {product.noticeDays > 0 ? <p className="text-offer">{t('notice', { days: product.noticeDays })}</p> : null}
+      <ProductTag product={product} />
       <VariantList variants={product.variants} />
       <div className="flex flex-wrap gap-2">
-        <a href={whatsappUrl(t('askMessage', { name }))} className={`${buttonVariants()} min-h-11 flex-1`}>
+        <a href={whatsappUrl(t('askMessage', { name }))} className={cn(buttonVariants(), 'min-h-11 flex-1')}>
           {t('ask')}
         </a>
         <ShareButton title={name} />
@@ -2060,6 +2228,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { buttonVariants } from '@/components/ui/button';
 import { site, whatsappUrl } from '@/lib/site';
+import { cn } from '@/lib/utils';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('About');
@@ -2069,7 +2238,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AboutPage() {
   const t = await getTranslations('About');
   const nav = await getTranslations('Nav');
-  const outline = `${buttonVariants({ variant: 'outline' })} min-h-11`;
+  const outline = cn(buttonVariants({ variant: 'outline' }), 'min-h-11');
 
   return (
     <div className="space-y-4">
@@ -2078,7 +2247,7 @@ export default async function AboutPage() {
       <p>{t('delivery')}</p>
       <p>{t('payment')}</p>
       <div className="flex flex-wrap gap-2">
-        <a href={whatsappUrl()} className={`${buttonVariants()} min-h-11`}>{nav('whatsapp')}</a>
+        <a href={whatsappUrl()} className={cn(buttonVariants(), 'min-h-11')}>{nav('whatsapp')}</a>
         <a href={site.phoneHref} className={outline}>{t('call')}</a>
         <a href={site.facebook} className={outline}>{t('facebook')}</a>
       </div>
@@ -2088,18 +2257,18 @@ export default async function AboutPage() {
 }
 ```
 
-- [ ] **Step 4: Run everything**
+- [ ] **Step 5: Run everything**
 
 Run: `npm test && npm run typecheck && npm run lint && npm run test:e2e`
 Expected: all pass and the build has no errors.
 
 If the build rejects `generateMetadata` on `/p/[id]` or `/menu/[category]` for reading `params`, this is a Cache Components rule: follow the link in the error message. The fix keeps the titles; do not delete them.
 
-- [ ] **Step 5: Look at it**
+- [ ] **Step 6: Look at it**
 
 Run `npm run dev` and check home, menu, a product and about at 375 px wide, in Arabic and English, light and dark. Compare with `Plans/design/DESIGN.md`.
 
-- [ ] **Step 6: Commit**
+- [ ] **Step 7: Commit**
 
 ```bash
 git add -A
@@ -2112,6 +2281,7 @@ git commit -m "feat: add home, menu, category, product and about pages"
 
 **Files:**
 - Create: `.storybook/main.ts`, `.storybook/preview.tsx`, `src/features/catalog/components/product-row-view.stories.tsx`
+- Modify: `eslint.config.mjs`
 
 **Interfaces:**
 - Consumes: `ProductRowView`, `fontClasses`, messages
@@ -2119,10 +2289,12 @@ git commit -m "feat: add home, menu, category, product and about pages"
 - [ ] **Step 1: Install**
 
 ```bash
-npm install -D storybook@11.0.5 @storybook/nextjs-vite@11.0.5 vite
+npm install -D storybook@11.0.5 @storybook/nextjs-vite@11.0.5 vite @tailwindcss/vite@4.3.3
 npm pkg set scripts.storybook="storybook dev -p 6006" scripts.build-storybook="storybook build"
 printf '\nstorybook-static/\n' >> .gitignore
 ```
+
+In `eslint.config.mjs`, add `"storybook-static/**",` inside `globalIgnores([ … ])`. Otherwise `npm run lint` checks Storybook's output and reports hundreds of errors.
 
 - [ ] **Step 2: Configure, with language and theme switches**
 
@@ -2130,11 +2302,14 @@ printf '\nstorybook-static/\n' >> .gitignore
 
 ```ts
 import type { StorybookConfig } from '@storybook/nextjs-vite';
+import tailwindcss from '@tailwindcss/vite';
 
 const config: StorybookConfig = {
   framework: '@storybook/nextjs-vite',
   stories: ['../src/**/*.stories.tsx'],
   staticDirs: ['../public'],
+  // Storybook does not read next.config.ts, so Tailwind has to be added here too.
+  viteFinal: (vite) => ({ ...vite, plugins: [...(vite.plugins ?? []), tailwindcss()] }),
 };
 
 export default config;
@@ -2200,12 +2375,13 @@ export const NoPrice: Story = { args: { product: base } };
 export const OnePrice: Story = { args: { product: { ...base, variants: [priced(12500, 'a')] } } };
 export const FromPrice: Story = { args: { product: { ...base, variants: [priced(12500, 'a'), priced(20000, 'b')] } } };
 export const SoldOut: Story = { args: { product: { ...base, soldOut: true } } };
+export const NeedsNotice: Story = { args: { product: { ...base, noticeDays: 2 } } };
 ```
 
 - [ ] **Step 4: Check it**
 
-Run: `npm run build-storybook`
-Expected: finishes with no errors. Then `npm run storybook` and switch language and theme on each story.
+Run: `npm run build-storybook && npm run lint`
+Expected: both finish with no errors. Then `npm run storybook` and switch language and theme on each story. The background must be cream or cocoa; plain white means Tailwind is not running.
 
 - [ ] **Step 5: Commit**
 
@@ -2225,21 +2401,35 @@ git commit -m "chore: add Storybook for shared catalog parts"
 Run: `npm test && npm run typecheck && npm run lint && npm run test:e2e`
 Expected: all pass.
 
-- [ ] **Step 2: Ask the user before anything leaves this computer**
+- [ ] **Step 2: Check what happens when the database is down**
+
+Not tried in the trial run. After a normal `npm run build`, start the site with an address that answers nothing, and stop it again when done:
+
+```bash
+MONGODB_URI="mongodb://127.0.0.1:1/x" npm run start
+```
+
+Expected: home, menu and product pages still open, because they were built in. Any page that cannot load shows the error page with the WhatsApp button.
+
+- [ ] **Step 3: Ask the user before anything leaves this computer**
 
 Pushing and deploying need a clear yes. Remind them once that Vercel's free plan is for non-commercial use (see `technical.md`, section 3).
 
-- [ ] **Step 3: Push the branch**
+- [ ] **Step 4: Push the branch**
 
 ```bash
 git push -u origin phase-1-browse
 ```
 
-- [ ] **Step 4: The user connects the repository in their Vercel dashboard**
+- [ ] **Step 5: The user connects the repository in their Vercel dashboard**
 
-Framework: Next.js (detected). Environment variables: `NEXT_PUBLIC_SITE_URL`, and `MONGODB_URI` if Atlas is ready. Function region: the one closest to the database.
+- **Project name:** type one, for example `sonaa-el-saada`. The repository is called `-`, which does not work as a name.
+- **Framework:** Next.js (detected).
+- **Environment variables:** `NEXT_PUBLIC_SITE_URL` with the project's full `https://` address, and `MONGODB_URI` if Atlas is ready. Share pictures use the first one. It is fixed when the site is built, so redeploy after changing it.
+- **Function region:** Frankfurt, the same as the database. The free plan allows one region and starts with one in the USA.
+- **If Atlas is used:** it must accept connections from anywhere (see [phase-0-content.md](phase-0-content.md)). The build reads the menu, so **a database that cannot be reached makes the deploy fail**.
 
-- [ ] **Step 5: Phone check**
+- [ ] **Step 6: Phone check**
 
 Open the preview address on a phone and confirm:
 
@@ -2248,5 +2438,7 @@ Open the preview address on a phone and confirm:
 - [ ] Light and dark both read well
 - [ ] Category, product and WhatsApp link work
 - [ ] Nothing scrolls sideways
+- [ ] The link sent in a WhatsApp chat shows a picture and the name
+- [ ] Opened from inside the Facebook or Messenger app, the WhatsApp and share buttons work
 
-**Phase 1 is done when all five are ticked.**
+**Phase 1 is done when all seven are ticked.**

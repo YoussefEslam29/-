@@ -1,6 +1,6 @@
 # صُنّاع السعادة — Technical Plan
 
-**Status:** draft for your review · **Date:** 14 December 2026
+**Status:** ready to build · **Date:** 14 December 2026, updated 15 December 2026
 **Goes with:** [idea.md](idea.md), which says what the site does. This file says how it is built.
 
 ---
@@ -25,7 +25,7 @@ Other shapes considered: a separate backend (more to host and look after) and a 
 
 | Job | Choice | Why |
 |---|---|---|
-| Framework | Next.js 16, App Router, TypeScript | Your stack. Needs Node 20.9 or newer; this computer has 24 |
+| Framework | Next.js 16, App Router, TypeScript | Your stack. This computer has Node 24, which every tool here supports |
 | Styling and parts | Tailwind CSS, shadcn/ui | Has right-to-left support built in |
 | Two languages | next-intl | Arabic and English routes, works with Next.js caching |
 | Dark and light | next-themes | Follows the phone, remembers the choice |
@@ -36,6 +36,8 @@ Other shapes considered: a separate backend (more to host and look after) and a 
 | Input checks | Zod | One set of rules for forms and server |
 | Code and hosting | GitHub, Vercel free plan | Your choice (see section 3) |
 | Component workshop | Storybook | Check shared parts in both directions and both themes |
+
+**Stack confirmed on 15 December 2026:** Next.js and MongoDB. The Nuxt, Cloudflare Workers, D1, R2 and Bun lines in the Obsidian note are not used.
 
 ---
 
@@ -52,7 +54,7 @@ So the site is built to move in an afternoon:
 - Moving means: connect the same repository, copy the environment variables, point the domain.
 - **Get a domain before printing QR cards or sharing the link widely.** A `vercel.app` address cannot move with you.
 
-Put the server functions and the database in the same European region (Frankfurt if both offer it).
+Put the server functions and the database both in Frankfurt. Vercel's free plan allows one region and starts with one in the USA, so change it in the project settings.
 
 ---
 
@@ -82,13 +84,16 @@ src/
   app/[locale]/(site)/     public pages
   app/[locale]/admin/      staff pages
   app/api/auth/            sign-in endpoint
-  features/                products, categories, cart, order, offers, reviews, settings
+  features/                catalog (products and categories), cart, order, offers, reviews, settings
   components/ui/           shadcn parts
+  components/site/         header, bottom bar, footer, loading screen
+  i18n/                    languages and links
   lib/                     database, auth, photos, money, dates, WhatsApp message
   models/                  Mongoose models
   messages/                ar.json, en.json
   proxy.ts                 language routing
-scripts/                   create staff accounts, export a backup
+scripts/                   sample data, share picture, staff accounts, backup
+e2e/                       browser tests
 ```
 
 Each folder in `features/` keeps its screens, server actions and rules together.
@@ -99,7 +104,7 @@ Each folder in `features/` keeps its screens, server actions and rules together.
 
 | Collection | Holds |
 |---|---|
-| `categories` | Arabic name, English name (optional), description, picture, order, hidden |
+| `categories` | Arabic name, English name (optional), description, picture, order, hidden. Starts with: أكل بيتي، جاهز على التسوية، أكل صحي، شوكولاتة وهدايا، حلويات |
 | `products` | Names and descriptions, category, photos, **sizes** (label and price, or no price), notice days, sold out, hidden, "today" date |
 | `offers` | Product and size, offer price, start, end |
 | `reviews` | First name, text or screenshot, client agreed, published |
@@ -117,7 +122,7 @@ Each folder in `features/` keeps its screens, server actions and rules together.
 ## 7. How the main flows work
 
 **Showing the menu**
-- Pages are cached and tagged by what they show. When staff save a change, those tags are cleared, so the change appears at once.
+- Pages are cached and tagged by what they show. When staff save a change, the server action calls `updateTag('catalog')`, so the change appears at once.
 - Time-based things (today, offers, holiday) use a short cache life, so they are at most a few minutes late.
 
 **Ordering**
@@ -148,10 +153,11 @@ Each folder in `features/` keeps its screens, server actions and rules together.
 - **Every server action checks the session and the role itself.** Hiding a page is not protection.
 - A forgotten password is reset by you with the script.
 - Review screenshots are cropped to remove phone numbers before upload.
-- Secrets live in `.env` (never committed) and in the host's settings. `.env.example` lists the names only:
+- Secrets live in `.env.local` (never committed) and in the host's settings. `.env.example` lists the names only:
 
 ```
 MONGODB_URI
+CATALOG_SOURCE
 BETTER_AUTH_SECRET
 BETTER_AUTH_URL
 CLOUDINARY_CLOUD_NAME
@@ -190,6 +196,7 @@ These are generous for one home kitchen. Check them again at launch.
 - Server actions return `{ success, message, data }`; the message shows as a short notice in the user's language.
 - Each area has its own error and "not found" screens.
 - If the database cannot be reached, show a simple page with the WhatsApp button, so she still gets orders.
+- A build reads the menu, so it fails while the database is unreachable or paused. Fix the database, then deploy again.
 - A failed photo upload keeps the typed form so nothing is retyped.
 
 ---
@@ -212,16 +219,48 @@ Each phase gets its own plan file in `Plans/` before its code is written.
 
 | Phase | Built | Done when |
 |---|---|---|
-| **0. Content and accounts** | Visit, prices, photos, logo; you create the Atlas and Cloudinary accounts | Product list and keys are ready |
+| **0. Content and accounts** | Visit, prices, photos, logo; you create the accounts ([phase-0-content.md](phase-0-content.md)) | Product list and keys are ready |
 | **1. Browse** | Project setup, languages, themes, home, categories, products, sample data; first preview deploy | It works on a phone in both languages |
 | **2. Manage** | Sign-in, roles, dashboard, photo upload, her three switches | A product added from a phone appears on the site |
 | **3. Order** | Cart, details, WhatsApp message | A real test order arrives complete |
 | **4. Extras** | Offers, reviews, occasion requests, today's dishes, counters, motion | Expiring things expire |
 | **5. Launch** | Domain, backup script, accessibility and speed checks, hosting check | She uses her screen without help |
 
+Phase 0 does not block phase 1. It can run alongside phases 1 and 2.
+
+**Also in phase 5:**
+
+- `MONGODB_URI` is really set on the host. Without it the site quietly shows the sample products.
+- `robots.txt` and a sitemap, so Google finds the menu.
+- `NEXT_PUBLIC_SITE_URL` and `BETTER_AUTH_URL` use the new domain, then redeploy.
+- Security headers, and a first backup that was also restored once as a test.
+
 ---
 
-## 14. Still open
+## 14. Decisions for later phases
+
+The plans said nothing about these. The answers are my defaults, so a later phase does not get stuck. Change any of them when that phase is planned.
+
+| Phase | Question | Default |
+|---|---|---|
+| 2 | What does a product's address look like? | A short random id made when it is added. It never changes, even if the name does, so shared links keep working |
+| 2 | Can a category with products be deleted? | No. Move or hide its products first |
+| 2 | Order of products inside a category | Oldest first, with no manual sorting |
+| 2 | Her three switches come before the parts they control | «خلص» works at once. «إجازة» takes effect with the cart in phase 3, «أكل النهارده» in phase 4 |
+| 2 | «خلص» stays until she turns it off, but the tag says «خلص **النهارده**» | Ask you: drop «النهارده», or reset it at midnight |
+| 2 | Where the WhatsApp number comes from | Settings, with the number in `src/lib/site.ts` as a backup if the database is down |
+| 2 | Who resizes photos | Cloudinary, through a custom loader for `next/image`, so Vercel's image quota is not used |
+| 2 | Can Google list the admin pages? | No |
+| 3 | Earliest date a client can pick | Today in Cairo plus the longest notice in the cart |
+| 3 | When «إجازة» ends | At the start of the return date |
+| 3 | Very long orders | Test a cart of 30 items on a real phone, because the whole message travels inside a link |
+| 3 | Privacy line | Rewrite it: from then on the name and address are kept on the client's own phone |
+| 4 | When an offer ends | At the end of its last day, Cairo time |
+| 4 | Where you see the visit and tap counts | A small numbers box on your dashboard. No screen had a place for them |
+
+---
+
+## 15. Still open
 
 1. **Licence:** the repository has a GPL-3.0 `LICENSE`. It now looks private; if you make it public, others may reuse the code under that licence. Keep it only if you mean that.
 2. Domain name.
