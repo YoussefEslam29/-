@@ -76,13 +76,13 @@ e2e/browse.spec.ts
 **Interfaces:**
 - Produces: `formatPrice(piastres: number, locale: Locale): string`, `type Locale = 'ar' | 'en'` from `@/features/catalog/types`
 
-- [ ] **Step 1: Branch**
+- [x] **Step 1: Branch**
 
 ```bash
 git switch -c phase-1-browse
 ```
 
-- [ ] **Step 2: Scaffold outside the repository, then copy in**
+- [x] **Step 2: Scaffold outside the repository, then copy in**
 
 The folder name is Arabic and `Plans/` already exists, so `create-next-app` cannot run here directly.
 
@@ -100,7 +100,7 @@ Expected: `package.json` at the root with `"name": "sonaa"`, a new `AGENTS.md`, 
 
 Look at the new `next.config.ts`: its `turbopack.rules` entry is what compiles Tailwind. Task 4 edits this file and must keep that entry.
 
-- [ ] **Step 3: Install the libraries for this phase**
+- [x] **Step 3: Install the libraries for this phase**
 
 ```bash
 npm install next-intl@4.17.2 next-themes@0.4.6 mongoose@9.13.4
@@ -109,7 +109,7 @@ npm install -D vitest@5.1.2 @playwright/test@1.66.0 tsx@4.23.16 @types/node@24
 
 `@types/node@24` is needed: the scaffold asks for version 20, and Vitest 5 refuses to install next to it.
 
-- [ ] **Step 4: Add scripts and environment example**
+- [x] **Step 4: Add scripts and environment example**
 
 ```bash
 npm pkg set scripts.test="vitest run" \
@@ -144,7 +144,7 @@ Menu site for a home kitchen in Alexandria. It writes the order into WhatsApp.
 Settings go in `.env.local`; the names are in `.env.example`. Plans are in `Plans/`.
 ```
 
-- [ ] **Step 5: Configure Vitest**
+- [x] **Step 5: Configure Vitest**
 
 Create `vitest.config.mts`:
 
@@ -158,7 +158,7 @@ export default defineConfig({
 });
 ```
 
-- [ ] **Step 6: Write the failing test**
+- [x] **Step 6: Write the failing test**
 
 Create `src/features/catalog/types.ts`:
 
@@ -214,12 +214,12 @@ describe('formatPrice', () => {
 });
 ```
 
-- [ ] **Step 7: Run it and see it fail**
+- [x] **Step 7: Run it and see it fail**
 
 Run: `npm test`
 Expected: FAIL, cannot resolve `./money`.
 
-- [ ] **Step 8: Implement**
+- [x] **Step 8: Implement**
 
 Create `src/lib/money.ts`:
 
@@ -235,12 +235,12 @@ export function formatPrice(piastres: number, locale: Locale): string {
 }
 ```
 
-- [ ] **Step 9: Run tests and a build**
+- [x] **Step 9: Run tests and a build**
 
 Run: `npm test && npm run build`
 Expected: 3 tests pass; build succeeds.
 
-- [ ] **Step 10: Commit**
+- [x] **Step 10: Commit**
 
 ```bash
 git add -A
@@ -264,7 +264,7 @@ git commit -m "chore: scaffold Next.js app with test runner and price formatting
   - `priceSummary(product: Product): PriceSummary` where `type PriceSummary = { kind: 'ask' } | { kind: 'exact'; piastres: number } | { kind: 'from'; piastres: number }`
   - `searchProducts(products: Product[], query: string): Product[]`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Create `src/features/catalog/rules.test.ts`:
 
@@ -342,12 +342,12 @@ describe('searchProducts', () => {
 });
 ```
 
-- [ ] **Step 2: Run and see them fail**
+- [x] **Step 2: Run and see them fail**
 
 Run: `npm test`
 Expected: FAIL, cannot resolve `./rules`.
 
-- [ ] **Step 3: Implement**
+- [x] **Step 3: Implement**
 
 Create `src/features/catalog/rules.ts`:
 
@@ -404,12 +404,12 @@ export function searchProducts(products: Product[], query: string): Product[] {
 }
 ```
 
-- [ ] **Step 4: Run tests**
+- [x] **Step 4: Run tests**
 
 Run: `npm test`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/features/catalog
@@ -428,7 +428,7 @@ git commit -m "feat: add catalog visibility, price and search rules"
 - Consumes: types, `visibleProducts`, `visibleCategories`
 - Produces: `getCatalog(): Promise<Catalog>` (only visible items, cached with tag `catalog`), `sampleCatalog: Catalog`, `connectDb()`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Create `src/features/catalog/mappers.test.ts`:
 
@@ -477,12 +477,12 @@ describe('catalogSourceName', () => {
 });
 ```
 
-- [ ] **Step 2: Run and see them fail**
+- [x] **Step 2: Run and see them fail**
 
 Run: `npm test`
 Expected: FAIL, modules not found.
 
-- [ ] **Step 3: Sample data (only products seen on her page, no prices)**
+- [x] **Step 3: Sample data (only products seen on her page, no prices)**
 
 Categories without products stay hidden by themselves, so the empty ones here are safe.
 
@@ -536,7 +536,7 @@ export const sampleCatalog: Catalog = {
 
 If her real photos are in `public/photos/`, add their paths to the matching product's `images`, for example `images: ['/photos/peas.jpg']`. Prepare them first as described in [phase-0-content.md](phase-0-content.md): phone photos can carry the location of her home.
 
-- [ ] **Step 4: Mappers and source choice**
+- [x] **Step 4: Mappers and source choice**
 
 Create `src/features/catalog/mappers.ts`:
 
@@ -605,7 +605,7 @@ export async function loadCatalog(): Promise<Catalog> {
 }
 ```
 
-- [ ] **Step 5: Database connection, models and MongoDB source**
+- [x] **Step 5: Database connection, models and MongoDB source**
 
 Create `src/lib/db.ts`:
 
@@ -726,7 +726,7 @@ export async function getCatalog(): Promise<Catalog> {
 }
 ```
 
-- [ ] **Step 6: Seed script**
+- [x] **Step 6: Seed script**
 
 Create `scripts/seed.ts`:
 
@@ -751,7 +751,7 @@ async function main() {
 main().finally(() => mongoose.disconnect());
 ```
 
-- [ ] **Step 7: Run tests**
+- [x] **Step 7: Run tests**
 
 Run: `npm test && npm run typecheck`
 Expected: all pass.
@@ -765,7 +765,7 @@ Expected: `Added 7 products.`
 
 The menu is cached for about an hour, so a change made by hand in Atlas does not show at once. Run `npm run build` again to see it.
 
-- [ ] **Step 9: Commit**
+- [x] **Step 9: Commit**
 
 ```bash
 git add src scripts
@@ -784,7 +784,7 @@ git commit -m "feat: load the catalog from MongoDB or sample data"
 **Interfaces:**
 - Produces: `routing`, `Link`, `usePathname` from `@/i18n/navigation`; message namespaces `Meta, Nav, Home, Menu, Product, About, Errors, Splash`; Tailwind colours `bg-background, bg-card, text-primary, text-muted-foreground, text-offer`; `font-heading`
 
-- [ ] **Step 1: Add shadcn with right-to-left support**
+- [x] **Step 1: Add shadcn with right-to-left support**
 
 ```bash
 npx --yes shadcn@4.24.1 init --defaults --rtl
@@ -793,7 +793,7 @@ npx --yes shadcn@4.24.1 add direction button input skeleton
 
 Expected: `components.json` contains `"rtl": true`.
 
-- [ ] **Step 2: Write the failing browser tests**
+- [x] **Step 2: Write the failing browser tests**
 
 Create `playwright.config.ts`:
 
@@ -839,7 +839,7 @@ Expected: FAIL, the heading and `dir` attribute are missing.
 
 On a computer without Chrome, remove `channel` and ask the user before running `npx playwright install chromium`.
 
-- [ ] **Step 3: Language routing**
+- [x] **Step 3: Language routing**
 
 `next.config.ts`:
 
@@ -914,7 +914,7 @@ export default createMiddleware(routing);
 export const config = { matcher: '/((?!api|_next|_vercel|.*\\..*).*)' };
 ```
 
-- [ ] **Step 4: All the words**
+- [x] **Step 4: All the words**
 
 `src/messages/ar.json`:
 
@@ -1016,7 +1016,7 @@ export const config = { matcher: '/((?!api|_next|_vercel|.*\\..*).*)' };
 }
 ```
 
-- [ ] **Step 5: Fonts, theme provider and root layout**
+- [x] **Step 5: Fonts, theme provider and root layout**
 
 `src/app/fonts.ts`:
 
@@ -1105,7 +1105,7 @@ export default function HomePage() {
 }
 ```
 
-- [ ] **Step 6: Colours**
+- [x] **Step 6: Colours**
 
 Tailwind also reads the skills and the plans and ships every class it finds there (54 KB of CSS instead of 31 KB in the trial run). In `src/app/globals.css`, right after `@import "tailwindcss";`, add:
 
@@ -1155,14 +1155,14 @@ html[lang='en'] { --font-display: var(--font-cormorant); }
 }
 ```
 
-- [ ] **Step 7: Run the tests**
+- [x] **Step 7: Run the tests**
 
 Run: `npm run test:e2e`
 Expected: 2 pass.
 
 Then run `npm run dev` and open the home page: the background must be cream and the text in Tajawal (this temporary heading has no `font-heading`; Aref Ruqaa first shows in the header, Task 5). The tests pass even when no styles load, so look.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add -A
@@ -1181,7 +1181,7 @@ git commit -m "feat: add Arabic-first routing, fonts and light and dark colours"
 - Consumes: `Link`, `usePathname`, messages
 - Produces: `site` (`phoneDisplay`, `phoneHref`, `facebook`), `whatsappUrl(message?: string): string`
 
-- [ ] **Step 1: Add the failing browser tests**
+- [x] **Step 1: Add the failing browser tests**
 
 Append to `e2e/browse.spec.ts`:
 
@@ -1226,7 +1226,7 @@ test('an unknown address says so', async ({ page }) => {
 Run: `npm run test:e2e`
 Expected: the five new tests FAIL.
 
-- [ ] **Step 2: Site details**
+- [x] **Step 2: Site details**
 
 `src/lib/site.ts`:
 
@@ -1244,7 +1244,7 @@ export function whatsappUrl(message?: string): string {
 }
 ```
 
-- [ ] **Step 3: Buttons**
+- [x] **Step 3: Buttons**
 
 `src/components/site/language-button.tsx`:
 
@@ -1294,7 +1294,7 @@ export function ThemeButton() {
 }
 ```
 
-- [ ] **Step 4: Header, bottom bar and footer**
+- [x] **Step 4: Header, bottom bar and footer**
 
 `src/components/site/header.tsx`:
 
@@ -1410,7 +1410,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
 }
 ```
 
-- [ ] **Step 5: Error and not-found pages**
+- [x] **Step 5: Error and not-found pages**
 
 `src/app/[locale]/(site)/error.tsx`:
 
@@ -1468,7 +1468,7 @@ export default function CatchAll() {
 }
 ```
 
-- [ ] **Step 6: Loading screen (ported from `Plans/design/loading-screen.html`)**
+- [x] **Step 6: Loading screen (ported from `Plans/design/loading-screen.html`)**
 
 `src/components/site/splash.module.css`:
 
@@ -1572,14 +1572,14 @@ export default function Loading() {
 }
 ```
 
-- [ ] **Step 7: Run the tests and look at the loading screen**
+- [x] **Step 7: Run the tests and look at the loading screen**
 
 Run: `npm run test:e2e`
 Expected: all pass.
 
 To see the screen, temporarily add `await new Promise((r) => setTimeout(r, 8000));` to a page under `(site)`, run `npm run dev`, watch it in both themes, then remove the line. Pages are cached, so visitors will rarely see it; that is intended.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add -A
@@ -1601,7 +1601,7 @@ git commit -m "feat: add header, bottom bar, footer, error pages and loading scr
 - Consumes: `getCatalog`, `text`, `priceSummary`, `searchProducts`, `formatPrice`, `whatsappUrl`, `Link`
 - Produces: `<PriceLabel summary>`, `<ProductRowView product>` (no link), `<ProductRow product>`, `<Photo src alt sizes>`
 
-- [ ] **Step 1: Add the failing browser tests**
+- [x] **Step 1: Add the failing browser tests**
 
 Append to `e2e/browse.spec.ts`:
 
@@ -1659,7 +1659,7 @@ for (const path of ['/', '/menu', '/menu/ready', '/p/names-chocolate', '/about',
 Run: `npm run test:e2e`
 Expected: 4 of the new tests FAIL. The missing product and the sideways scroll tests already pass, because these addresses still show the not-found page.
 
-- [ ] **Step 2: Small pieces**
+- [x] **Step 2: Small pieces**
 
 `src/components/site/photo.tsx`:
 
@@ -1958,7 +1958,7 @@ export function ListSkeleton() {
 }
 ```
 
-- [ ] **Step 3: Tab icon and share picture**
+- [x] **Step 3: Tab icon and share picture**
 
 Clients arrive from links sent on WhatsApp and Facebook, so a link without a picture looks broken. Both pictures reuse the chocolate heart of the loading screen.
 
@@ -2010,7 +2010,7 @@ npx tsx scripts/share-image.ts
 
 Open `public/share.png` and show it to the user: the letters must be joined and in Aref Ruqaa.
 
-- [ ] **Step 4: Pages**
+- [x] **Step 4: Pages**
 
 `src/app/[locale]/(site)/page.tsx`:
 
@@ -2259,18 +2259,18 @@ export default async function AboutPage() {
 }
 ```
 
-- [ ] **Step 5: Run everything**
+- [x] **Step 5: Run everything**
 
 Run: `npm test && npm run typecheck && npm run lint && npm run test:e2e`
 Expected: all pass and the build has no errors.
 
 If the build rejects `generateMetadata` on `/p/[id]` or `/menu/[category]` for reading `params`, this is a Cache Components rule: follow the link in the error message. The fix keeps the titles; do not delete them.
 
-- [ ] **Step 6: Look at it**
+- [x] **Step 6: Look at it**
 
 Run `npm run dev` and check home, menu, a product and about at 375 px wide, in Arabic and English, light and dark. Compare with `Plans/design/DESIGN.md`.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add -A
@@ -2288,7 +2288,7 @@ git commit -m "feat: add home, menu, category, product and about pages"
 **Interfaces:**
 - Consumes: `ProductRowView`, `fontClasses`, messages
 
-- [ ] **Step 1: Install**
+- [x] **Step 1: Install**
 
 ```bash
 npm install -D storybook@11.0.5 @storybook/nextjs-vite@11.0.5 vite @tailwindcss/vite@4.3.3
@@ -2298,7 +2298,7 @@ printf '\nstorybook-static/\n' >> .gitignore
 
 In `eslint.config.mjs`, add `"storybook-static/**",` inside `globalIgnores([ … ])`. Otherwise `npm run lint` checks Storybook's output and reports hundreds of errors.
 
-- [ ] **Step 2: Configure, with language and theme switches**
+- [x] **Step 2: Configure, with language and theme switches**
 
 `.storybook/main.ts`:
 
@@ -2356,7 +2356,7 @@ const preview: Preview = {
 export default preview;
 ```
 
-- [ ] **Step 3: Stories (the prices here are fake and exist only in Storybook)**
+- [x] **Step 3: Stories (the prices here are fake and exist only in Storybook)**
 
 `src/features/catalog/components/product-row-view.stories.tsx`:
 
@@ -2380,12 +2380,12 @@ export const SoldOut: Story = { args: { product: { ...base, soldOut: true } } };
 export const NeedsNotice: Story = { args: { product: { ...base, noticeDays: 2 } } };
 ```
 
-- [ ] **Step 4: Check it**
+- [x] **Step 4: Check it**
 
 Run: `npm run build-storybook && npm run lint`
 Expected: both finish with no errors. Then `npm run storybook` and switch language and theme on each story. The background must be cream or cocoa; plain white means Tailwind is not running.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add -A
@@ -2398,20 +2398,27 @@ git commit -m "chore: add Storybook for shared catalog parts"
 
 **Files:** none
 
-- [ ] **Step 1: Run the full check**
+- [x] **Step 1: Run the full check**
 
 Run: `npm test && npm run typecheck && npm run lint && npm run test:e2e`
 Expected: all pass.
 
-- [ ] **Step 2: Check what happens when the database is down**
+- [x] **Step 2: Check what happens when the database is down**
 
-Not tried in the trial run. After a normal `npm run build`, start the site with an address that answers nothing, and stop it again when done:
+After a normal `npm run build`, start the site with an address that answers nothing, and stop it again when done:
 
 ```bash
 MONGODB_URI="mongodb://127.0.0.1:1/x" npm run start
 ```
 
 Expected: home, menu and product pages still open, because they were built in. Any page that cannot load shows the error page with the WhatsApp button.
+
+Result on 15 December 2026, on this computer:
+
+- All built pages open, in both languages, and clicking between them works.
+- A page that has to ask the database shows the error page, with the WhatsApp button and «جرّب تاني». This needed a temporary test page, because the menu is kept from the build.
+- When the outage outlasts the menu cache (one day; tested with 5 minutes), home sometimes shows that error page. The other pages kept opening. No page was blank.
+- Vercel may keep its cache differently, so this is not proof for the live site.
 
 - [ ] **Step 3: Ask the user before anything leaves this computer**
 
