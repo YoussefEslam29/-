@@ -11,7 +11,7 @@ export function LanguageButton() {
 
   return (
     <Link href={pathname} locale={other} aria-label={t('language')}
-      className="flex min-h-11 min-w-11 items-center justify-center rounded-full border text-sm font-bold">
+      className="flex min-h-11 min-w-11 items-center justify-center rounded-full border transition-colors hover:bg-accent text-sm font-bold">
       {other === 'en' ? 'EN' : 'ع'}
     </Link>
   );

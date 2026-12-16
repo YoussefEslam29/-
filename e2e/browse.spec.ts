@@ -111,3 +111,46 @@ for (const path of ['/', '/menu', '/menu/ready', '/p/names-chocolate', '/about',
     expect(overflow).toBeLessThanOrEqual(0);
   });
 }
+
+test('the top bar stays in view while scrolling', async ({ page }) => {
+  await page.goto('/menu');
+  await page.getByRole('main').getByRole('link').last().scrollIntoViewIfNeeded();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(600);
+  await expect(page.getByRole('banner').getByRole('link', { name: 'صُنّاع السعادة' })).toBeInViewport({ ratio: 0.95 });
+});
+
+test('the phone bar marks the page you are on', async ({ page }) => {
+  const bar = page.getByRole('navigation', { name: 'القائمة الرئيسية' });
+  await page.goto('/');
+  await expect(bar.locator('[aria-current]')).toHaveText('الرئيسية');
+  await bar.getByRole('link', { name: 'المنيو' }).click();
+  await expect(page).toHaveURL(/\/menu$/);
+  await expect(bar.locator('[aria-current]')).toHaveText('المنيو');
+  await page.goto('/p/names-chocolate');
+  await expect(bar.locator('[aria-current]')).toHaveText('المنيو');
+});
+
+test.describe('on a computer', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test('the links are in the top bar, with the current page marked', async ({ page }) => {
+    await page.goto('/');
+    const nav = page.getByRole('banner').getByRole('navigation', { name: 'القائمة الرئيسية' });
+    await expect(nav.getByRole('link')).toHaveText(['الرئيسية', 'المنيو', 'عن المطبخ']);
+    await expect(nav.locator('[aria-current]')).toHaveText('الرئيسية');
+    await nav.getByRole('link', { name: 'عن المطبخ' }).click();
+    await expect(page).toHaveURL(/\/about$/);
+    await expect(nav.locator('[aria-current]')).toHaveText('عن المطبخ');
+    await expect(page.getByRole('banner').getByRole('link', { name: 'واتساب' }))
+      .toHaveAttribute('href', 'https://wa.me/201210582937');
+  });
+
+  test('the top bar fits a small tablet in English', async ({ page }) => {
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await page.goto('/en');
+    const bar = page.getByRole('banner');
+    await expect(bar.getByRole('link', { name: 'WhatsApp' })).toBeInViewport({ ratio: 0.95 });
+    expect(await bar.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    expect((await bar.boundingBox())!.height).toBeLessThanOrEqual(66);
+  });
+});

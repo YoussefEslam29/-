@@ -11,7 +11,7 @@ export function ThemeButton() {
   return (
     <button type="button" aria-label={t('theme')}
       onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
-      className="flex min-h-11 min-w-11 items-center justify-center rounded-full border">
+      className="flex min-h-11 min-w-11 items-center justify-center rounded-full border transition-colors hover:bg-accent">
       {/* CSS picks the icon, so server and browser render the same markup */}
       <Moon className="size-5 dark:hidden" aria-hidden="true" />
       <Sun className="hidden size-5 dark:block" aria-hidden="true" />

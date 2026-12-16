@@ -59,6 +59,7 @@
   }
   html {
     @apply font-sans;
+    scroll-padding-top: 5rem; /* keeps a focused item clear of the top bar */
   }
 }
 

@@ -1,6 +1,11 @@
+import { MessageCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Suspense } from 'react';
+import { buttonVariants } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
+import { whatsappUrl } from '@/lib/site';
+import { cn } from '@/lib/utils';
+import { HeaderLinks, HeaderLinksView } from './header-links';
 import { LanguageButton } from './language-button';
 import { ThemeButton } from './theme-button';
 
@@ -9,17 +14,21 @@ export function Header() {
   const nav = useTranslations('Nav');
 
   return (
-    <header className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3">
-      <Link href="/" className="flex min-h-11 items-center font-heading text-2xl font-bold text-primary">{t('title')}</Link>
-      <div className="flex items-center gap-2">
-        <nav className="hidden gap-4 md:flex">
-          <Link href="/menu" className="flex min-h-11 items-center">{nav('menu')}</Link>
-          <Link href="/about" className="flex min-h-11 items-center">{nav('about')}</Link>
-        </nav>
-        <Suspense fallback={<span className="size-11" />}>
-          <LanguageButton />
+    <header className="sticky top-0 z-20 mb-4 border-b bg-background">
+      <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-3 px-4 md:grid md:h-16 md:grid-cols-[1fr_auto_1fr]">
+        <Link href="/" className="flex min-h-11 items-center justify-self-start font-heading text-2xl font-bold whitespace-nowrap text-primary">{t('title')}</Link>
+        <Suspense fallback={<HeaderLinksView />}>
+          <HeaderLinks />
         </Suspense>
-        <ThemeButton />
+        <div className="flex items-center justify-end gap-2">
+          <a href={whatsappUrl()} className={cn(buttonVariants(), 'hidden min-h-11 px-4 md:inline-flex')}>
+            <MessageCircle aria-hidden="true" />{nav('whatsapp')}
+          </a>
+          <Suspense fallback={<span className="size-11" />}>
+            <LanguageButton />
+          </Suspense>
+          <ThemeButton />
+        </div>
       </div>
     </header>
   );
