@@ -9,7 +9,7 @@ export function CategoryBox({ categories }: { categories: Category[] }) {
   const locale = useLocale() as Locale;
 
   return (
-    <Reveal as="ul" each className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-primary bg-primary/50 md:grid-cols-4">
+    <Reveal as="ul" each className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-primary bg-primary/50 md:auto-cols-fr md:grid-flow-col md:grid-cols-none">
       {categories.map((category) => (
         <li key={category.id} className="bg-card max-md:last:odd:col-span-2">
           <Link href={`/menu/${category.id}`}
