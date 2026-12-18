@@ -41,5 +41,6 @@
     "notFoundText": "The product may have been removed, or the link is wrong.",
     "backHome": "Back to home"
   },
+  "Photo": { "soon": "Photo coming soon" },
   "Splash": { "name": "صُنّاع السعادة", "slogan": "Making the taste, and making the moment", "slow": "Slow connection, one moment", "loading": "Loading" }
 }

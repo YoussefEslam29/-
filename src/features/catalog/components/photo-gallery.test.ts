@@ -1,10 +1,14 @@
+import { NextIntlClientProvider } from 'next-intl';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import messages from '@/messages/ar.json';
 import { PhotoGallery } from './photo-gallery';
 
-const photoTags = (images: string[]) =>
-  renderToStaticMarkup(createElement(PhotoGallery, { images, name: 'بسلة' })).match(/<img[^>]*>/g) ?? [];
+const intl = { locale: 'ar', messages, timeZone: 'Africa/Cairo', children: null };
+const markup = (images: string[]) =>
+  renderToStaticMarkup(createElement(NextIntlClientProvider, intl, createElement(PhotoGallery, { images, name: 'بسلة' })));
+const photoTags = (images: string[]) => markup(images).match(/<img[^>]*>/g) ?? [];
 
 describe('PhotoGallery', () => {
   it('loads the first photo at once and lets the others wait', () => {
@@ -17,5 +21,6 @@ describe('PhotoGallery', () => {
 
   it('shows the placeholder when there is no photo', () => {
     expect(photoTags([])).toHaveLength(0);
+    expect(markup([])).toContain('الصورة جاية');
   });
 });
