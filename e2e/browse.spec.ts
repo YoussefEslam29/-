@@ -103,7 +103,7 @@ test('shared links carry a name and a picture', async ({ page }) => {
   }
 });
 
-for (const path of ['/', '/menu', '/menu/ready', '/p/names-chocolate', '/about', '/en']) {
+for (const path of ['/', '/menu', '/menu/ready', '/p/names-chocolate', '/about', '/en', '/deals/test-deal']) {
   test(`no sideways scroll on a phone: ${path}`, async ({ page }) => {
     await page.goto(path);
     const overflow = await page.evaluate(

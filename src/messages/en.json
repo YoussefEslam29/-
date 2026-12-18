@@ -54,5 +54,18 @@
     "askMessage": "Hello Sonaa El Saada, do you have {query}?",
     "exit": "Close search"
   },
+  "Deals": {
+    "title": "Hot deals",
+    "titleNoDeals": "Picks from the kitchen",
+    "tag": "Deal",
+    "was": "was {price}",
+    "until": "Until {date}",
+    "order": "Order this deal",
+    "orderMessage": "Hello Sonaa El Saada, I would like this deal: {name}",
+    "pause": "Pause",
+    "play": "Play",
+    "poster": "Deal poster",
+    "ended": "This deal has ended"
+  },
   "Splash": { "name": "صُنّاع السعادة", "slogan": "Making the taste, and making the moment", "slow": "Slow connection, one moment", "loading": "Loading" }
 }

@@ -148,3 +148,23 @@ test.describe('search', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 });
+
+test.describe('deals', () => {
+  test('a deal shows what is in it, until when, and how to order', async ({ page }) => {
+    await page.goto('/deals/test-deal');
+    const main = page.getByRole('main');
+    await expect(main).toContainText('3 أكياس، الكيس نص كيلو');
+    await expect(main).toContainText('100 ج.م');
+    await expect(main).toContainText('لحد الخميس 31/12');
+    const order = await main.getByRole('link', { name: 'اطلب العرض' }).getAttribute('href');
+    expect(decodeURIComponent(order!)).toContain('عرض التجربة');
+  });
+
+  test('a finished deal says so and cannot be ordered', async ({ page }) => {
+    await page.goto('/deals/old-deal');
+    await expect(page.getByText('العرض ده خلص')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'اطلب العرض' })).toHaveCount(0);
+    await page.goto('/');
+    await expect(page.getByText('عرض قديم')).toHaveCount(0);
+  });
+});
