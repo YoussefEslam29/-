@@ -120,3 +120,17 @@ html[lang='en'] { --font-display: var(--font-cormorant); }
 @media (prefers-reduced-motion: no-preference) {
   .rise { animation: rise 0.5s 0.15s ease-out backwards; }
 }
+
+/* A dish photo grows from its card into the dish page. React makes this layer zero wide, and on a right-to-left page
+   that puts it at the right edge, with the photo off the screen. "left" is correct here: the browser measures from it. */
+::view-transition { left: 0; right: auto; }
+::view-transition-group(.grow) {
+  animation-duration: 350ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: 1.5rem;
+  overflow: clip;
+}
+::view-transition-old(.grow), ::view-transition-new(.grow) { height: 100%; object-fit: cover; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

@@ -258,3 +258,35 @@ test('name, dishes and deal show before the scripts arrive', async ({ page }) =>
   await dish.scrollIntoViewIfNeeded();
   expect(await dish.evaluate((el) => getComputedStyle(el.parentElement!).opacity)).toBe('1');
 });
+
+for (const path of ['/', '/en']) {
+  test(`a dish photo grows into the dish page: ${path}`, async ({ page }) => {
+    // Stops the movement halfway, so there is time to look at it.
+    await page.addInitScript(() => {
+      const start = Document.prototype.startViewTransition;
+      Document.prototype.startViewTransition = function (update) {
+        const transition = start.call(this, update);
+        transition.ready.then(() => {
+          const moves = document.getAnimations().filter(({ effect }) => (effect as KeyframeEffect).pseudoElement?.includes('dish-'));
+          for (const move of moves) {
+            move.pause();
+            move.currentTime = 120;
+          }
+          document.documentElement.dataset.halfway = String(moves.length > 0);
+        });
+        return transition;
+      };
+    });
+    await page.goto(path);
+    const card = page.getByRole('main').locator('ul.grid-cols-2 a[href*="/p/"]:has(img)').first();
+    const fetched = page.waitForResponse((response) => response.url().includes('/p/') && response.url().includes('_rsc'));
+    await card.scrollIntoViewIfNeeded();
+    await fetched;
+    await page.waitForTimeout(800);
+    await card.click();
+    await expect(page.locator('html')).toHaveAttribute('data-halfway', 'true');
+    // An empty area makes a picture file of about 1 KB. A photo makes a far bigger one.
+    const picture = await page.screenshot({ clip: { x: 60, y: 140, width: 200, height: 100 } });
+    expect(picture.length).toBeGreaterThan(20_000);
+  });
+}

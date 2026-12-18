@@ -52,7 +52,7 @@ async function ProductContent({ params }: Pick<Props, 'params'>) {
 
   return (
     <article className="space-y-4">
-      <PhotoGallery images={product.images} name={name} />
+      <PhotoGallery id={product.id} images={product.images} name={name} />
       <h1 className="font-heading text-3xl font-bold">{name}</h1>
       {product.description ? <p>{text(product.description, locale)}</p> : null}
       <ProductTag product={product} />

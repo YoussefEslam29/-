@@ -7,7 +7,7 @@ import { PhotoGallery } from './photo-gallery';
 
 const intl = { locale: 'ar', messages, timeZone: 'Africa/Cairo', children: null };
 const markup = (images: string[]) =>
-  renderToStaticMarkup(createElement(NextIntlClientProvider, intl, createElement(PhotoGallery, { images, name: 'بسلة' })));
+  renderToStaticMarkup(createElement(NextIntlClientProvider, intl, createElement(PhotoGallery, { id: 'peas', images, name: 'بسلة' })));
 const photoTags = (images: string[]) => markup(images).match(/<img[^>]*>/g) ?? [];
 
 describe('PhotoGallery', () => {
