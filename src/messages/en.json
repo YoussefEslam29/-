@@ -43,5 +43,16 @@
     "backHome": "Back to home"
   },
   "Photo": { "soon": "Photo coming soon" },
+  "Search": {
+    "label": "Search for a dish or a sweet",
+    "try": "Try searching for",
+    "found": "{count, plural, one {# result} other {# results}}",
+    "close": "Did you mean {name}?",
+    "related": "We have these:",
+    "other": "We don't have \"{query}\", but you may like:",
+    "ask": "Ask the kitchen on WhatsApp",
+    "askMessage": "Hello Sonaa El Saada, do you have {query}?",
+    "exit": "Close search"
+  },
   "Splash": { "name": "صُنّاع السعادة", "slogan": "Making the taste, and making the moment", "slow": "Slow connection, one moment", "loading": "Loading" }
 }

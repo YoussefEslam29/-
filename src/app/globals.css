@@ -111,3 +111,10 @@ html[lang='en'] { --font-display: var(--font-cormorant); }
   .gold-shine { animation: shine 1.4s 0.3s ease-out both; }
   [dir="rtl"] .gold-shine { animation-direction: reverse; } /* the way people read */
 }
+
+/* The home search bar rises into place. It moves but never fades, so it cannot go missing if the movement stalls.
+   Keep it on the bar itself. A moving box around the bar would trap the open search and stop it covering the screen. */
+@keyframes rise { from { translate: 0 1.5rem; } }
+@media (prefers-reduced-motion: no-preference) {
+  .rise { animation: rise 0.5s 0.15s ease-out backwards; }
+}

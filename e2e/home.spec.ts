@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 test('a photo that cannot load becomes her stamp', async ({ page }) => {
   await page.route(/_next\/image.*peas-carrots/, (route) => route.abort());
@@ -41,4 +41,88 @@ test('the picture box has no empty places, however many categories there are', a
       expect(Math.abs(gap), `${width}px, ${count} categories`).toBeLessThanOrEqual(2);
     }
   }
+});
+
+const searchBox = (page: Page) => page.getByRole('main').getByRole('searchbox');
+
+test.describe('search', () => {
+  test('moves to the top, finds a dish, and the back button closes it', async ({ page }) => {
+    await page.goto('/');
+    await searchBox(page).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect.poll(async () => (await searchBox(page).boundingBox())!.y).toBeLessThan(40);
+    await expect(searchBox(page)).toBeFocused();
+
+    await searchBox(page).fill('بشاميل');
+    const result = page.getByRole('dialog').getByRole('link', { name: /بشاميل/ });
+    await expect(result).toHaveCount(1);
+
+    await page.goBack();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test('covers the whole screen, the two bars and the deals included', async ({ page }) => {
+    await page.goto('/');
+    // Slowed down, so the tap lands while the bar is still rising. That once left the search half open.
+    await page.addStyleTag({ content: '.rise { animation-duration: 20s !important; }' });
+    await searchBox(page).click({ force: true });
+    await searchBox(page).fill('بيتزا');
+    await expect(page.getByRole('dialog').locator('a[href*="/p/"]')).toHaveCount(4);
+    const uncovered = await page.evaluate(() => {
+      const panel = document.querySelector('[role="dialog"]')!;
+      const points = [];
+      for (let y = 5; y < window.innerHeight; y += 20) {
+        for (let x = 5; x < window.innerWidth; x += 40) {
+          if (!panel.contains(document.elementFromPoint(x, y))) points.push([x, y]);
+        }
+      }
+      return points;
+    });
+    expect(uncovered).toEqual([]);
+  });
+
+  test('keeps the results after opening a dish and coming back', async ({ page }) => {
+    await page.goto('/');
+    await searchBox(page).click();
+    await searchBox(page).fill('ملوخية');
+    await page.getByRole('dialog').getByRole('link', { name: /ملوخية متفرزة/ }).click();
+    await expect(page).toHaveURL(/\/p\/molokhia$/);
+    await page.goBack();
+    await expect(searchBox(page)).toHaveValue('ملوخية');
+    await expect(page.getByRole('dialog').getByRole('link', { name: /ملوخية/ })).toHaveCount(2);
+    await page.getByRole('button', { name: 'اقفل البحث' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+
+  test('offers the nearest dish for a spelling slip, and ideas for something she does not make', async ({ page }) => {
+    await page.goto('/');
+    await searchBox(page).click();
+    await searchBox(page).fill('بشامل');
+    await expect(page.getByText('قصدك بشاميل؟')).toBeVisible();
+    await searchBox(page).fill('بيتزا');
+    const panel = page.getByRole('dialog');
+    await expect(panel.getByText('مالقيناش «بيتزا»، بس ممكن يعجبك:')).toBeVisible();
+    await expect(panel.locator('a[href*="/p/"]')).toHaveCount(4);
+    const ask = await panel.getByRole('link', { name: 'اسأل المطبخ على واتساب' }).getAttribute('href');
+    expect(decodeURIComponent(ask!)).toContain('عندكم بيتزا؟');
+  });
+
+  test('suggests words before anything is typed, and Esc closes it', async ({ page }) => {
+    await page.goto('/');
+    await searchBox(page).click();
+    const panel = page.getByRole('dialog');
+    await expect(panel.getByRole('listitem')).toHaveCount(6);
+    await panel.getByRole('listitem').first().getByRole('button').click();
+    await expect(panel.locator('a[href*="/p/"]').first()).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveCount(0);
+  });
+
+  test('the Tab key passes over it without opening it', async ({ page }) => {
+    await page.goto('/');
+    await searchBox(page).focus();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
 });
