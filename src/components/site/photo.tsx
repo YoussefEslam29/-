@@ -1,9 +1,16 @@
 import { CookingPot } from 'lucide-react';
 import Image from 'next/image';
 
-/** Put inside a positioned box with a fixed shape. */
-export function Photo({ src, alt, sizes }: { src?: string; alt: string; sizes: string }) {
-  if (src) return <Image src={src} alt={alt} fill sizes={sizes} className="object-cover" />;
+type Props = { src?: string; alt: string; sizes: string; urgent?: boolean };
+
+/** Put inside a positioned box with a fixed shape. `urgent` is for the one big photo at the top of a page. */
+export function Photo({ src, alt, sizes, urgent = false }: Props) {
+  if (src) {
+    return (
+      <Image src={src} alt={alt} fill sizes={sizes} className="object-cover"
+        loading={urgent ? 'eager' : 'lazy'} fetchPriority={urgent ? 'high' : undefined} />
+    );
+  }
 
   return (
     <div className="flex size-full items-center justify-center bg-muted text-primary" aria-hidden="true">

@@ -32,7 +32,7 @@ Other shapes considered: a separate backend (more to host and look after) and a 
 | Animation | motion (`motion/react`) | Your motion.dev choice |
 | Database | MongoDB Atlas free cluster, Mongoose | Your stack |
 | Staff sign-in | **Better Auth** | Chosen in place of Auth.js, which is now part of it |
-| Photos | Cloudinary free plan | Resizes photos for each phone; not tied to the host |
+| Photos and videos | Cloudinary free plan | Resizes photos for each phone; not tied to the host |
 | Input checks | Zod | One set of rules for forms and server |
 | Code and hosting | GitHub, Vercel free plan | Your choice (see section 3) |
 | Component workshop | Storybook | Check shared parts in both directions and both themes |
@@ -138,6 +138,14 @@ Each folder in `features/` keeps its screens, server actions and rules together.
 3. The photo goes straight to Cloudinary, so large files never pass through our server.
 4. Pages ask Cloudinary for the right width and format, so Vercel's image quota is not used.
 
+**Showing a video** (phase 2)
+1. A product can have one video. It shows on the product page only, never on the home page or in a list.
+2. The page loads a cover picture with a play button. The video itself downloads only after a tap: `preload="none"`, `controls`, `playsInline`, no autoplay.
+3. The box has a fixed shape, so the page does not jump.
+4. Before upload, the clip is cut to 10 to 20 seconds and saved as 720p MP4 (H.264), about 2 to 3 MB, with no sound unless the sound matters. The same step removes the location that phone videos can carry.
+5. It is stored on Cloudinary, never in the repository or in `public/`. The site plays that file as it is, because Cloudinary charges for every second of video it converts.
+6. The cover is a frame from the same video: Cloudinary returns one when the address ends in `.jpg`.
+
 **Sharing**
 - Each product has its own preview picture and title, so a link sent on WhatsApp or Facebook shows the food.
 
@@ -174,7 +182,7 @@ NEXT_PUBLIC_SITE_URL
 |---|---|---|
 | Vercel free | Over the usage limits, a feature can stay off for up to 30 days | Photos come from Cloudinary; pages are cached |
 | [Atlas free](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) | 512 MB, 100 operations a second, pauses after 30 days with no connections | Caching; export a backup monthly, since the free cluster has no managed backups |
-| [Cloudinary free](https://cloudinary.com/documentation/billing_and_plans) | 25 credits a month (1 credit is 1 GB stored, 1 GB sent or 1,000 transformations) | Shrink on upload, a few fixed widths |
+| [Cloudinary free](https://cloudinary.com/documentation/billing_and_plans) | 25 credits a month (1 credit is 1 GB stored, 1 GB sent or 1,000 transformations) | Shrink on upload, a few fixed widths, short videos that load only after a tap |
 
 These are generous for one home kitchen. Check them again at launch.
 
@@ -250,6 +258,7 @@ The plans said nothing about these. The answers are my defaults, so a later phas
 | 2 | «خلص» stays until she turns it off, but the tag says «خلص **النهارده**» | Ask you: drop «النهارده», or reset it at midnight |
 | 2 | Where the WhatsApp number comes from | Settings, with the number in `src/lib/site.ts` as a backup if the database is down |
 | 2 | Who resizes photos | Cloudinary, through a custom loader for `next/image`, so Vercel's image quota is not used |
+| 2 | Who adds a product's video | You: she sends you the clip, you shrink it and upload it. Her dashboard takes photos only, because shrinking a video on her phone is slow and unreliable |
 | 2 | Can Google list the admin pages? | No |
 | 3 | Earliest date a client can pick | Today in Cairo plus the longest notice in the cart |
 | 3 | When «إجازة» ends | At the start of the return date |
