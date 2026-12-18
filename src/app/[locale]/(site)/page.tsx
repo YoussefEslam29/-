@@ -6,6 +6,7 @@ import { CategoryBox } from '@/features/catalog/components/category-box';
 import { getCatalog } from '@/features/catalog/queries';
 import { getToday } from '@/features/catalog/today';
 import { KitchenSection } from '@/features/home/components/kitchen-section';
+import { Welcome } from '@/features/home/components/welcome';
 import { whatsappUrl } from '@/lib/site';
 import { cn } from '@/lib/utils';
 
@@ -15,10 +16,7 @@ export default async function HomePage() {
 
   return (
     <div className="col-span-full! -mt-4">
-      <div className="px-4 pt-8 text-center">
-        <h1 className="font-heading text-3xl font-bold">{t('slogan')}</h1>
-        <p className="text-muted-foreground">{t('tagline')}</p>
-      </div>
+      <Welcome />
       <div className="mx-auto max-w-6xl space-y-10 px-4 pt-8">
         <section className="space-y-3">
           <h2 className="font-heading text-2xl font-bold">{t('categories')}</h2>

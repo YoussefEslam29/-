@@ -99,3 +99,14 @@ html[lang='en'] { --font-display: var(--font-cormorant); }
   /* Headings only. Tailwind's own values are tighter, and the tails of Aref Ruqaa then touch the next line. */
   --text-lg--line-height: 1.5; --text-xl--line-height: 1.5; --text-2xl--line-height: 1.5; --text-3xl--line-height: 1.5;
 }
+
+/* Home page: one gold shine crosses the name as the page opens. */
+.gold-shine {
+  background: linear-gradient(100deg, #c9a24b 42%, #fff3cf 50%, #c9a24b 58%) 100% 0 / 300% 100%;
+  background-clip: text;
+  color: transparent;
+}
+@keyframes shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .gold-shine { animation: shine 1.4s 0.3s ease-out both; }
+}
