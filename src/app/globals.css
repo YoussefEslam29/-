@@ -109,4 +109,5 @@ html[lang='en'] { --font-display: var(--font-cormorant); }
 @keyframes shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
 @media (prefers-reduced-motion: no-preference) {
   .gold-shine { animation: shine 1.4s 0.3s ease-out both; }
+  [dir="rtl"] .gold-shine { animation-direction: reverse; } /* the way people read */
 }
