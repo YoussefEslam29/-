@@ -206,6 +206,7 @@ test.describe('slider', () => {
 
   test('follows a swipe, and a tap on the middle photo opens it', async ({ page }) => {
     await page.goto('/');
+    const next = await slider(page).locator('li').nth(1).locator('.font-heading').innerText();
     const box = (await middle(page).boundingBox())!;
     const y = box.y + box.height / 3;
     await page.mouse.move(box.x + 60, y);
@@ -213,13 +214,38 @@ test.describe('slider', () => {
     await page.mouse.move(box.x + 180, y, { steps: 5 });
     await page.mouse.up();
     await expect(page).toHaveURL(/\/$/);
-    await expect(middle(page)).not.toContainText('عرض التجربة');
+    await expect(middle(page).locator('.font-heading')).toHaveText(next);
 
     const name = await middle(page).locator('.font-heading').innerText();
     await page.waitForTimeout(800);
     await middle(page).getByRole('link').click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
   });
+
+  for (const [path, regionName, side] of [['/', 'عروض سخنة', 1], ['/en', 'Hot deals', -1]] as const) {
+    test(`a finger brings the next photo, and Enter still opens it (${path})`, async ({ page }) => {
+      // Still, so that only the finger moves the row.
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(path);
+      const next = await slider(page, regionName).locator('li').nth(1).locator('.font-heading').innerText();
+      const box = (await middle(page).boundingBox())!;
+      const x = box.x + box.width / 2;
+      const y = box.y + box.height / 3;
+
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      for (const distance of [20, 50, 80, 110]) {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + side * distance, y }] });
+      }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await expect(middle(page).locator('.font-heading')).toHaveText(next);
+
+      // A key press right after a swipe is held back for a short time, so wait it out first.
+      await page.waitForTimeout(400);
+      await middle(page).getByRole('link').press('Enter');
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(next);
+    });
+  }
 });
 
 test('name, dishes and deal show before the scripts arrive', async ({ page }) => {

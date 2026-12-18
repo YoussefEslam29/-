@@ -8,6 +8,7 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { PhotoImage } from '@/components/site/photo-image';
 import { useDirection } from '@/components/ui/direction';
 import { Link } from '@/i18n/navigation';
+import { offset, repeated } from '@/features/home/row';
 import { cn } from '@/lib/utils';
 
 export type Slide = { id: string; href: string; image: string; name: string; price: string; oldPrice?: string; deal: boolean };
@@ -15,24 +16,21 @@ export type Slide = { id: string; href: string; image: string; name: string; pri
 const REST_MS = 4000;
 const AFTER_TOUCH_MS = 8000;
 const SWIPE_PX = 40;
-
-/** How far a slide is from the middle, the short way round: 0 is the middle, 1 is the next one, -1 the one before. */
-function offset(index: number, active: number, count: number): number {
-  const ahead = (((index - active) % count) + count) % count;
-  return ahead > count / 2 ? ahead - count : ahead;
-}
+// A click that comes this soon after a swipe is the swipe's own click, not a new press.
+const AFTER_SWIPE_MS = 300;
 
 export function Slider({ title, slides }: { title: string; slides: Slide[] }) {
   const t = useTranslations('Deals');
   // Next comes from the left in Arabic, so the photos move right. English is the mirror image.
   const side = useDirection() === 'rtl' ? -1 : 1;
-  const count = slides.length;
+  const row = repeated(slides);
+  const count = row.length;
   const [{ active, before }, setMove] = useState({ active: 0, before: 0 });
   const [playing, setPlaying] = useState(true);
   const [held, setHeld] = useState(false);
   const [touched, setTouched] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
-  const swipe = useRef({ from: 0, moved: false });
+  const swipe = useRef<{ from: number | null; at: number }>({ from: null, at: -Infinity });
   const inView = useInView(stage, { amount: 0.5 });
   const still = useReducedMotion();
 
@@ -49,11 +47,14 @@ export function Slider({ title, slides }: { title: string; slides: Slide[] }) {
   }, [running, touched, active, count]);
 
   function drop(event: PointerEvent) {
-    const moved = event.clientX - swipe.current.from;
     if (event.pointerType !== 'mouse') setHeld(false);
+    const from = swipe.current.from;
+    swipe.current.from = null;
+    if (from === null) return; // the press started outside the slider
     setTouched(true);
+    const moved = event.clientX - from;
     if (Math.abs(moved) < SWIPE_PX) return;
-    swipe.current.moved = true; // the click that follows a swipe must not open the slide
+    swipe.current.at = event.timeStamp;
     show(active - side * Math.sign(moved));
   }
 
@@ -75,30 +76,33 @@ export function Slider({ title, slides }: { title: string; slides: Slide[] }) {
           <div ref={stage} className="relative isolate touch-pan-y py-4 select-none"
             onPointerEnter={(event) => { if (event.pointerType === 'mouse') setHeld(true); }}
             onPointerLeave={() => setHeld(false)}
-            onPointerDown={(event) => { swipe.current = { from: event.clientX, moved: false }; setHeld(true); }}
+            onPointerDown={(event) => { swipe.current = { from: event.clientX, at: -Infinity }; setHeld(true); }}
             onPointerUp={drop}
-            onPointerCancel={() => setHeld(false)}>
+            onPointerCancel={() => { swipe.current.from = null; setHeld(false); }}>
             <m.div key={active} aria-hidden="true" initial={{ opacity: 0.5 }} animate={{ opacity: 1 }} transition={{ duration: 1.2 }}
               className="absolute inset-0 bg-[radial-gradient(closest-side,var(--glow),transparent)]" />
             <ul className="grid justify-items-center">
-              {slides.map((slide, index) => {
+              {row.map((slide, index) => {
                 const place = offset(index, active, count);
                 const far = Math.abs(place);
                 // A slide that goes round the back jumps instead of flying across the others.
                 const jumps = place !== offset(index, before, count) - step;
+                // Past the first copy of the list: the same slides again, hidden from a screen reader and the Tab key.
+                const copy = index >= slides.length;
 
                 return (
-                  <m.li key={slide.id} initial={false}
+                  <m.li key={`${slide.id}-${index}`} aria-hidden={copy || undefined} initial={false}
                     animate={{ x: `${side * place * 88}%`, scale: far === 0 ? 1 : far === 1 ? 0.84 : 0.72, opacity: far === 0 ? 1 : far === 1 ? 0.5 : far === 2 ? 0.25 : 0 }}
                     transition={jumps ? { duration: 0 } : undefined}
                     style={{ zIndex: 10 - far }}
                     className={cn('relative col-start-1 row-start-1 aspect-[3/4] w-[62vw] max-w-72', far > 2 && 'pointer-events-none')}>
-                    <Link href={slide.href} draggable={false} aria-current={far === 0 || undefined}
+                    <Link href={slide.href} draggable={false} tabIndex={copy ? -1 : undefined} aria-current={far === 0 || undefined}
                       onFocus={(event) => { if (event.currentTarget.matches(':focus-visible')) { setTouched(true); show(index); } }}
                       onClick={(event) => {
-                        if (swipe.current.moved || (far > 0 && event.detail > 0)) event.preventDefault();
-                        if (!swipe.current.moved && far > 0) show(index);
-                        swipe.current.moved = false;
+                        // The browser sends a click after a mouse swipe, and it must not open the slide.
+                        const afterSwipe = event.timeStamp - swipe.current.at < AFTER_SWIPE_MS;
+                        if (afterSwipe || (far > 0 && event.detail > 0)) event.preventDefault();
+                        if (!afterSwipe && far > 0) show(index);
                       }}
                       className="absolute inset-0 block overflow-hidden rounded-3xl bg-[#4a2c1d] text-[#fbf6ec] shadow-xl">
                       <PhotoImage src={slide.image} alt="" fill sizes="(max-width: 464px) 62vw, 288px" draggable={false}
