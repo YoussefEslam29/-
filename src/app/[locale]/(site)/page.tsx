@@ -23,9 +23,11 @@ export default async function HomePage() {
   return (
     <div className="col-span-full! -mt-4">
       <Welcome />
-      <div className="px-4">
-        <HomeSearch catalog={catalog} day={day} ideas={ideas} />
-      </div>
+      {catalog.products.length > 0 && (
+        <div className="px-4">
+          <HomeSearch catalog={catalog} day={day} ideas={ideas} />
+        </div>
+      )}
       <div className="mx-auto max-w-6xl space-y-10 px-4 pt-8">
         <section className="space-y-3">
           <h2 className="font-heading text-2xl font-bold">{t('categories')}</h2>

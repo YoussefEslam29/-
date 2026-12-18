@@ -119,6 +119,28 @@ test.describe('search', () => {
     await expect(panel).toHaveCount(0);
   });
 
+  test('the back button empties the box, so the next open starts fresh', async ({ page }) => {
+    await page.goto('/');
+    await searchBox(page).click();
+    await searchBox(page).fill('ملوخية');
+    await expect(page.getByRole('dialog').locator('a[href*="/p/"]').first()).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(searchBox(page)).toHaveValue('');
+    await searchBox(page).click();
+    const panel = page.getByRole('dialog');
+    await expect(panel.getByRole('listitem')).toHaveCount(6);
+    await expect(panel.locator('a[href*="/p/"]')).toHaveCount(0);
+  });
+
+  test('typing into the closed box opens the search with that text', async ({ page }) => {
+    await page.goto('/');
+    await searchBox(page).focus();
+    await page.keyboard.type('رز');
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(searchBox(page)).toHaveValue('رز');
+  });
+
   test('the Tab key passes over it without opening it', async ({ page }) => {
     await page.goto('/');
     await searchBox(page).focus();

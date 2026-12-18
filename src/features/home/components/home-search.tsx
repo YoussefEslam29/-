@@ -42,12 +42,12 @@ export function HomeSearch({ catalog, day, ideas }: Props) {
   // Called on a tap and on typing, but not on focus, so the Tab key can pass over the box.
   function show() {
     if (open) return;
+    setQuery('');
     startedAt.current = bar.current.getBoundingClientRect().top;
     searchState.open();
   }
 
   function leave() {
-    setQuery('');
     (document.activeElement as HTMLElement | null)?.blur();
     searchState.close();
   }
@@ -68,7 +68,7 @@ export function HomeSearch({ catalog, day, ideas }: Props) {
           }}>
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute inset-y-0 start-4 my-auto size-5 text-primary" aria-hidden="true" />
-            <Input type="search" name="q" value={query} autoComplete="off" enterKeyHint="search"
+            <Input type="search" name="q" value={open ? query : ''} autoComplete="off" enterKeyHint="search"
               onClick={show} onChange={(event) => { show(); setQuery(event.target.value); }}
               placeholder={t('label')} aria-label={t('label')}
               className="h-14 rounded-full border-primary bg-card ps-12 pe-4 text-base shadow-lg md:text-base dark:bg-card [&::-webkit-search-cancel-button]:hidden" />
