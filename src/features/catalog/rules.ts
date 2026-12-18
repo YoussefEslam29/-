@@ -31,7 +31,7 @@ export function priceSummary(product: Product): PriceSummary {
   return { kind: same ? 'exact' : 'from', piastres: lowest };
 }
 
-function normalize(value: string): string {
+export function normalize(value: string): string {
   return value
     .replace(/[ً-ْٰـ]/g, '')
     .replace(/[أإآ]/g, 'ا')
