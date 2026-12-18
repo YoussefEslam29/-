@@ -95,10 +95,11 @@ test('a missing product says so', async ({ page }) => {
 });
 
 test('shared links carry a name and a picture', async ({ page }) => {
-  for (const [path, title] of [['/', 'صُنّاع السعادة'], ['/p/peas', 'بسلة']]) {
+  const pages = [['/', 'صُنّاع السعادة', /share\.png$/], ['/p/bechamel', 'بشاميل', /share\.png$/], ['/p/peas', 'بسلة', /peas\.jpg$/]] as const;
+  for (const [path, title, picture] of pages) {
     await page.goto(path);
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', title);
-    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /share\.png$/);
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', picture);
   }
 });
 

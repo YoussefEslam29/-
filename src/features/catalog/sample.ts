@@ -1,3 +1,4 @@
+import { categoryPhotos, productPhotos } from './photos';
 import type { Catalog, Category, Product, Variant } from './types';
 
 // Names and prices come from the list in her WhatsApp group, sent by the user on 15 December 2026.
@@ -5,7 +6,7 @@ import type { Catalog, Category, Product, Variant } from './types';
 // The ids are the addresses of shared links, so do not change them.
 
 const category = (id: string, order: number, ar: string, en: string): Category => ({
-  id, order, name: { ar, en }, hidden: false,
+  id, order, name: { ar, en }, hidden: false, ...(categoryPhotos[id] ? { image: categoryPhotos[id] } : {}),
 });
 
 const size = (id: string, ar: string, en: string, pounds: number | null = null): Variant => ({
@@ -25,7 +26,7 @@ const product = (
   id: string, categoryId: string, ar: string, en: string, variants: Variant[],
   description?: { ar: string; en: string },
 ): Product => ({
-  id, categoryId, name: { ar, en }, ...(description ? { description } : {}), images: [], variants,
+  id, categoryId, name: { ar, en }, ...(description ? { description } : {}), images: productPhotos[id] ?? [], variants,
   noticeDays: 0, soldOut: false, hidden: false,
 });
 
