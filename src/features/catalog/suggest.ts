@@ -9,7 +9,8 @@ import type { Catalog, Product } from './types';
  */
 export type Suggestion = { kind: 'found' | 'close' | 'related' | 'other'; products: Product[] };
 
-const bare = (word: string) => (word.length > 4 && word.startsWith('ال') ? word.slice(2) : word);
+// «الرز» becomes «رز»; a word that is only «ال» stays as it is.
+const bare = (word: string) => (word.length >= 4 && word.startsWith('ال') ? word.slice(2) : word);
 
 /** The words of a text, ready to compare. Empty when it holds no letters or numbers. */
 export function words(value: string): string[] {
@@ -76,6 +77,8 @@ export function suggest({ categories, products }: Catalog, text: string, day: st
     }
   }
 
+  // Today's picks from the nearest category, else from the whole menu, else the first dishes even if sold out.
   const nearest = products.filter((product) => product.categoryId === entry?.category);
-  return { kind: 'other', products: dailyPicks(nearest.length > 0 ? nearest : products, `${day}:search`) };
+  const picks = [nearest, products].map((list) => dailyPicks(list, `${day}:search`)).find((list) => list.length > 0);
+  return { kind: 'other', products: picks ?? products.slice(0, 4) };
 }

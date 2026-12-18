@@ -57,6 +57,37 @@ describe('suggest', () => {
     for (const id of ids) expect(sampleCatalog.products.find((product) => product.id === id)?.categoryId).toBe('home');
   });
 
+  it('gives the same answer for «الرز» as for «رز»', () => {
+    expect(search('الرز')).toEqual({ kind: 'found', ids: ['rice', 'rice-kofta'] });
+    expect(search('الارز').ids).toEqual(['rice', 'rice-kofta']);
+  });
+
+  it('still offers dishes when everything in the nearest category is sold out', () => {
+    const soldOut = (categoryId: string) => ({
+      ...sampleCatalog,
+      products: sampleCatalog.products.map((product) =>
+        product.categoryId === categoryId ? { ...product, soldOut: true } : product),
+    });
+    const home = suggest(soldOut('home'), 'بيتزا', '2026-12-18');
+    expect(home.kind).toBe('other');
+    expect(home.products).toHaveLength(4);
+    expect(home.products.some((product) => product.categoryId === 'home')).toBe(false);
+
+    const sweets = suggest(soldOut('chocolate'), 'كيك', '2026-12-18');
+    expect(sweets.kind).toBe('other');
+    expect(sweets.products).toHaveLength(4);
+  });
+
+  it('is never empty when every dish is sold out', () => {
+    const allSoldOut = {
+      ...sampleCatalog,
+      products: sampleCatalog.products.map((product) => ({ ...product, soldOut: true })),
+    };
+    const { kind, products } = suggest(allSoldOut, 'بيتزا', '2026-12-18');
+    expect(kind).toBe('other');
+    expect(products).toHaveLength(4);
+  });
+
   it('never ends on an empty list', () => {
     for (const text of ['زززز', '???', 'sushi', '12345', 'ا', '🍕', 'حلويات', 'sweets']) expect(search(text).ids.length, text).toBeGreaterThan(0);
   });
