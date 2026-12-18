@@ -168,3 +168,67 @@ test.describe('deals', () => {
     await expect(page.getByText('عرض قديم')).toHaveCount(0);
   });
 });
+
+const slider = (page: Page, name = 'عروض سخنة') => page.getByRole('region', { name });
+const middle = (page: Page) => page.getByRole('region').locator('li:has([aria-current="true"])');
+const centreX = async (page: Page, text: string) => {
+  const box = (await page.getByRole('region').locator('li', { hasText: text }).boundingBox())!;
+  return box.x + box.width / 2;
+};
+
+test.describe('slider', () => {
+  for (const [path, name, side] of [['/', 'عروض سخنة', 1], ['/en', 'Hot deals', -1]] as const) {
+    test(`moves by itself, to the ${side === 1 ? 'right in Arabic' : 'left in English'}`, async ({ page }) => {
+      await page.goto(path);
+      const deal = path === '/' ? 'عرض التجربة' : 'Test deal';
+      await expect(slider(page, name)).toBeVisible();
+      await expect(middle(page)).toContainText(deal);
+      const start = await centreX(page, deal);
+      await expect(middle(page)).not.toContainText(deal, { timeout: 7000 });
+      await expect.poll(async () => side * ((await centreX(page, deal)) - start)).toBeGreaterThan(100);
+    });
+  }
+
+  test('stops with the button', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'وقّف الحركة' }).click();
+    await page.waitForTimeout(5500);
+    await expect(middle(page)).toContainText('عرض التجربة');
+    await expect(page.getByRole('button', { name: 'شغّل الحركة' })).toBeVisible();
+  });
+
+  test('stays still for people who turn movement off', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await page.waitForTimeout(5500);
+    await expect(middle(page)).toContainText('عرض التجربة');
+  });
+
+  test('follows a swipe, and a tap on the middle photo opens it', async ({ page }) => {
+    await page.goto('/');
+    const box = (await middle(page).boundingBox())!;
+    const y = box.y + box.height / 3;
+    await page.mouse.move(box.x + 60, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 180, y, { steps: 5 });
+    await page.mouse.up();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(middle(page)).not.toContainText('عرض التجربة');
+
+    const name = await middle(page).locator('.font-heading').innerText();
+    await page.waitForTimeout(800);
+    await middle(page).getByRole('link').click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
+  });
+});
+
+test('name, dishes and deal show before the scripts arrive', async ({ page }) => {
+  await page.route(/_next\/static\/.*\.js/, (route) => route.abort());
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(searchBox(page)).toBeVisible();
+  await expect(middle(page)).toContainText('عرض التجربة');
+  const dish = page.getByRole('main').locator('li a[href*="/p/"]').last();
+  await dish.scrollIntoViewIfNeeded();
+  expect(await dish.evaluate((el) => getComputedStyle(el.parentElement!).opacity)).toBe('1');
+});

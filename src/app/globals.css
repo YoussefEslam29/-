@@ -64,6 +64,7 @@
 }
 
 :root {
+  --glow: rgb(201 162 75 / 0.22);
   --background: #fbf6ec; --foreground: #2b1b14;
   --card: #fffdf8; --card-foreground: #2b1b14;
   --popover: #fffdf8; --popover-foreground: #2b1b14;
@@ -78,6 +79,7 @@
 }
 
 .dark {
+  --glow: rgb(201 162 75 / 0.38);
   --background: #2b1b14; --foreground: #fbf6ec;
   --card: #3b2419; --card-foreground: #fbf6ec;
   --popover: #3b2419; --popover-foreground: #fbf6ec;
