@@ -10,7 +10,8 @@
     "customTitle": "Want something special?",
     "customText": "Chocolate with names for birthdays and occasions",
     "customButton": "Order something special",
-    "customMessage": "Hello Sonaa El Saada, I would like to order something special"
+    "customMessage": "Hello Sonaa El Saada, I would like to order something special",
+    "seeAll": "See all"
   },
   "Menu": { "title": "Menu", "all": "All", "search": "Search for a dish or a sweet", "empty": "Nothing by that name. Try another word." },
   "Product": {

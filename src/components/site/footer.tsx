@@ -9,7 +9,7 @@ export function Footer() {
   const nav = useTranslations('Nav');
 
   return (
-    <footer className="mx-auto mt-10 max-w-3xl border-t px-4 py-6 text-sm text-muted-foreground">
+    <footer className="mx-auto mt-10 max-w-6xl border-t px-4 py-6 text-sm text-muted-foreground">
       <p>{t('delivery')}</p>
       <div className="flex flex-wrap gap-x-5">
         <Link href="/about" className={link}>{nav('about')}</Link>

@@ -1,0 +1,29 @@
+import { useLocale } from 'next-intl';
+import { Photo } from '@/components/site/photo';
+import { PriceLabel } from '@/features/catalog/components/price-label';
+import { ProductTag } from '@/features/catalog/components/product-tag';
+import { priceSummary, text } from '@/features/catalog/rules';
+import type { Locale, Product } from '@/features/catalog/types';
+import { Link } from '@/i18n/navigation';
+
+export function DishCard({ product }: { product: Product }) {
+  const locale = useLocale() as Locale;
+  const name = text(product.name, locale);
+
+  return (
+    <li>
+      <Link href={`/p/${product.id}`}
+        className="group flex h-full flex-col overflow-hidden rounded-2xl border bg-card transition-transform active:scale-[0.97] motion-reduce:transition-none">
+        <span className="relative block aspect-square overflow-hidden">
+          <Photo src={product.images[0]} alt="" sizes="(max-width: 768px) 50vw, 270px"
+            className="transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" />
+        </span>
+        <span className="flex flex-col items-start gap-0.5 p-3">
+          <span className="font-bold">{name}</span>
+          <span className="text-sm"><PriceLabel summary={priceSummary(product)} /></span>
+          <ProductTag product={product} />
+        </span>
+      </Link>
+    </li>
+  );
+}

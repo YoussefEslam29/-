@@ -52,14 +52,14 @@ test('an unknown address says so', async ({ page }) => {
 test('home shows only categories that have products', async ({ page }) => {
   await page.goto('/');
   const main = page.getByRole('main');
-  await expect(main.getByRole('link', { name: 'جاهز على التسوية' })).toBeVisible();
-  await expect(main.getByRole('link', { name: 'شوكولاتة وهدايا' })).toBeVisible();
+  await expect(main.getByRole('link', { name: 'جاهز على التسوية', exact: true })).toBeVisible();
+  await expect(main.getByRole('link', { name: 'شوكولاتة وهدايا', exact: true })).toBeVisible();
   await expect(main.getByRole('link', { name: 'حلويات', exact: true })).toHaveCount(0);
 });
 
 test('category to product, with the price and what it is for', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('main').getByRole('link', { name: 'جاهز على التسوية' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'جاهز على التسوية', exact: true }).click();
   await expect(page).toHaveURL(/\/menu\/ready$/);
   await page.getByRole('link', { name: /بسلة وجزر.*140 ج\.م.*كيلو صافي/ }).click();
   await expect(page).toHaveURL(/\/p\/peas-carrots$/);

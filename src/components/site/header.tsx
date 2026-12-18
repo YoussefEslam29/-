@@ -15,7 +15,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-20 mb-4 border-b bg-background">
-      <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-3 px-4 md:grid md:h-16 md:grid-cols-[1fr_auto_1fr]">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 md:grid md:h-16 md:grid-cols-[1fr_auto_1fr]">
         <Link href="/" className="flex min-h-11 items-center justify-self-start font-heading text-2xl font-bold whitespace-nowrap text-primary">{t('title')}</Link>
         <Suspense fallback={<HeaderLinksView />}>
           <HeaderLinks />
