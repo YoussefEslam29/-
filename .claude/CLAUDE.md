@@ -6,7 +6,7 @@ A menu site for a home kitchen in Alexandria that writes the client's order into
 
 That file comes from Next.js and points to its own docs in `node_modules/next/dist/docs/`. It does not exist until the app is scaffolded. Read the matching guide there before writing Next.js code.
 
-**Now:** phase 1, `Plans/phase-1-browse.md`. Change this line when a phase is finished.
+**Now:** the code of phases 1 to 5 is done. Before launch, the user does the list "Only you can do these" in `Plans/phase-5-launch.md`.
 
 ## Read before you build
 

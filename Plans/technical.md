@@ -1,6 +1,6 @@
 # صُنّاع السعادة — Technical Plan
 
-**Status:** ready to build · **Date:** 14 December 2026, updated 15 December 2026
+**Status:** built, phases 1 to 5, on 19 December 2026. What is left before launch is in [phase-5-launch.md](phase-5-launch.md) · **Date:** 14 December 2026, updated 19 December 2026
 **Goes with:** [idea.md](idea.md), which says what the site does. This file says how it is built.
 
 ---
@@ -155,7 +155,7 @@ Each folder in `features/` keeps its screens, server actions and rules together.
 
 - **Two accounts, two roles:** `owner` (her) and `manager` (you). Public sign-up is switched off.
 - She can use the three switches and add products and categories. Editing, deleting, offers, reviews and settings are for the manager.
-- Sign in with phone number and password. A script creates the accounts and asks for the password when you run it, so it is never written down in a file. Confirm in phase 2 whether the library needs a placeholder email for each.
+- Sign in with phone number and password. A script creates the accounts and asks for the password when you run it, so it is never written down in a file. The library needs an email for each account, so the script makes up one that does not exist.
 - The session lasts about 90 days and renews with use, so she rarely signs in.
 - Sign-in attempts are limited, with the count kept in the database (server memory does not last on Vercel).
 - **Every server action checks the session and the role itself.** Hiding a page is not protection.

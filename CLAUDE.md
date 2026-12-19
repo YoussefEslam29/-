@@ -13,9 +13,12 @@ npm run lint
 npm run typecheck      # runs `next typegen` first; the PageProps / LayoutProps types only exist after it
 npm test               # Vitest, once
 npx vitest run src/features/catalog/rules.test.ts -t "priceSummary"   # one file, one test
-npm run test:e2e       # Playwright: builds, serves on port 3100 with CATALOG_SOURCE=sample
+npm run test:e2e       # Playwright: builds, serves on port 3100 (E2E_PORT changes it) with a throwaway database. E2E_NO_BUILD=1 skips the build
 npx playwright test -g "search forgives"                              # one browser test
-npm run seed           # copies the sample catalog into MongoDB; needs .env.local; does nothing if products exist
+npm run seed           # copies the sample catalog and the first offers into MongoDB; needs .env.local; fills only what is empty
+npm run staff          # makes a dashboard account or changes its password; asks in the terminal
+npm run backup         # menu, offers, reviews, settings and numbers to backups/ (no accounts)
+npm run restore -- backups/<file>.json   # refuses a database that is not empty, unless --replace is added
 npm run storybook      # port 6006; npm run build-storybook to check it builds
 npx tsx scripts/share-image.ts   # redraws public/share.png; needs Chrome and internet for the fonts
 ```
@@ -25,7 +28,7 @@ npx tsx scripts/share-image.ts   # redraws public/share.png; needs Chrome and in
 
 ## Architecture
 
-**One Next.js app (`src/`), no separate backend.** Phase 1 is the public menu only. Sign-in, the dashboard, the cart and the WhatsApp order message are later phases listed in `Plans/`.
+**One Next.js app (`src/`), no separate backend.** It holds the public menu, the cart that writes a WhatsApp message, and the dashboard under `/admin`.
 
 ### Where the menu comes from
 
@@ -42,7 +45,7 @@ getCatalog() → loadCatalog() ─ no MONGODB_URI, or CATALOG_SOURCE=sample → 
 - Documents use readable string `_id`s (`peas-carrots`, `ready`), which are also the URLs: `/p/[id]`, `/menu/[category]`.
 - A variant with `pricePiastres: null` means "ask on WhatsApp". `priceSummary()` in `rules.ts` turns a product's variants into `ask`, `exact` or `from`. Arabic search ignores diacritics and spelling variants (`normalize()` in the same file).
 - `lib/db.ts` caches the Mongoose connection on `globalThis`, so serverless calls reuse it.
-- The sample data is the fallback for development and for the Playwright run. Nothing else should depend on it being there.
+- The sample data is the fallback for development, and what `npm run seed` copies. Nothing else should depend on it being there.
 
 ### Routing and languages
 
@@ -58,15 +61,40 @@ The `[locale]` folder holds the root layout (`src/app/[locale]/layout.tsx`), whi
 - A page with a dynamic segment (`menu/[category]`, `p/[id]`) has `generateStaticParams` built from `getCatalog()`. It returns a `'_'` placeholder when the catalog is empty, because Cache Components needs at least one entry.
 - The default export is a sync wrapper that puts an async content component inside `<Suspense fallback={<ListSkeleton />}>`, and only that inner component awaits `params`. `generateMetadata` reads the same catalog.
 - Components that call `usePathname` (`BottomBar`, `LanguageButton`) are wrapped in `<Suspense>` for the same reason.
-- To make a change in the data show at once, the call is `updateTag('catalog')` from a Server Action. Nothing calls it yet; the dashboard phase will.
+- A change shows at once through `updateTag()` in a Server Action. The tags are `catalog`, `offers`, `reviews` and `settings`.
+- Public pages export `ensureStatic = 'navigation'`. Without it, the first visitor after a change got the page as it was when the site was built. Such a page needs `generateStaticParams` and may not read cookies, headers or `searchParams`.
+- Next.js keeps the last pages alive but hidden. A form must reset when its data changes (`EditForm` does), and a browser test must look for `:visible`.
+
+### The dashboard
+
+- `src/app/[locale]/admin`, with the code in `src/features/admin`. Two roles in `src/lib/roles.ts`: `owner` (her: three switches, adding products and categories) and `manager` (everything).
+- Every page calls `requireStaff(role)` and every Server Action runs inside `staffAction(role, ...)`. That is the protection; hiding a button is not.
+- Sign-in is Better Auth (`src/lib/auth.ts`) with a phone number as the username. Public sign-up is off. Five tries in five minutes, counted in the database.
+- Dashboard pages read with the uncached `loadX()` functions, public pages with the cached `getX()`.
+- The database accepts only photos and videos from her own Cloudinary account, or `/photos/...`. Photos are shrunk on the phone, then go straight to Cloudinary with a pass from `signUpload()`.
+- Without `MONGODB_URI` and `BETTER_AUTH_SECRET`, `/admin` says what is missing and the public site still works.
+
+### The cart and the order
+
+- `src/features/cart`: the rules and the message are plain functions (`rules.ts`, `message.ts`). The cart and the client's details live only in the phone's `localStorage` (`store.ts`). The site never receives a name, a phone number or an address.
+- `/api/cart?ids=` answers with today's prices and what ran out, uncached, so an old cart cannot order at an old price.
+- A holiday (`awayUntil` in the settings) stops orders until its day, everywhere at once, through `useAwayUntil()`.
+
+### The numbers
+
+`src/features/counts` adds 1 per day, event and dish through `/api/count`. No address, cookie or browser name is read. A dish is called the most ordered only after 3 orders in 30 days.
+
+### Safety headers
+
+`src/lib/security.ts`. A new outside address (a map, a font, a video host) is blocked until it is added there.
 
 ### The home page
 
 `Plans/HOME_UI.md` says what it does, `Plans/home-ui-build.md` how it was built.
 
 - `getToday()` (`features/catalog/today.ts`) is the date in Cairo, cached for minutes. Any page that uses it refreshes itself, up to an hour late. `dailyPicks()` uses the date as a seed, so everyone sees the same dishes that day.
-- Deals are in `features/deals/data.ts` by hand. One without `contents`, `image` and `lastDay` does not show. `DEALS_SOURCE=test` swaps in test deals, for Playwright only. After `npm run test:e2e` the local build still has the test deal in it, so build again before `npm run start`.
-- Photos: `features/catalog/photos.ts` says which photo belongs to which dish. It feeds the sample menu, and `npm run add-photos` copies it to MongoDB, but only to dishes that have no photo yet. To change or remove a photo after that, edit `images` in MongoDB. Category pictures are replaced on every run. Deploy the photo files first; the site shows the new photos within about an hour.
+- Deals are in MongoDB and edited in the dashboard. `features/deals/data.ts` holds the first two, which `npm run seed` copies. One without `contents`, `image` and `lastDay` does not show. After `npm run test:e2e` the local build holds the test data, so build again before `npm run start`.
+- Photos: `features/catalog/photos.ts` says which photo belongs to which dish. It feeds the sample menu, and `npm run add-photos` copies it to MongoDB, but only to dishes that have no photo yet. To change or remove a photo after that, use the dashboard. Category pictures are replaced on every run. Deploy the photo files first; the site shows the new photos within about an hour.
 - The open search is part of the address (`/?search`), through `search-state.ts`.
 - The photo that grows into a dish page needs `prefetch` on the card, and `::view-transition { left: 0 }` in `globals.css` for Arabic.
 - A slider with 2 to 6 slides repeats them (`repeated()` in `features/home/row.ts`), so no photo is seen jumping from one side to the other.
@@ -81,4 +109,4 @@ The `[locale]` folder holds the root layout (`src/app/[locale]/layout.tsx`), whi
 
 ### Plans
 
-`Plans/` is the source of truth: `idea.md` (what it does), `technical.md` (how it is built), `design/` (approved look, Stitch prompts, a clickable preview in `preview.html`), and one `phase-N-*.md` per build phase with checkbox steps. `phase-1-browse.md` has tasks 1 to 7 done; task 8 (push, Vercel preview, phone check) needs the user's go-ahead.
+`Plans/` is the source of truth: `idea.md` (what it does), `technical.md` (how it is built), `design/` (approved look, Stitch prompts, a clickable preview in `preview.html`), and one `phase-N-*.md` per build phase with checkbox steps. The code of every phase is done. What is left is in `phase-5-launch.md`, under "Only you can do these".
