@@ -153,6 +153,31 @@ test('a damaged saved cart opens as an empty one', async ({ page }) => {
   await expect(page.getByText('السلة لسه فاضية')).toBeVisible();
 });
 
+test('a special request becomes a message, and needs a day that is not over', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'اطلب مخصوص' }).click();
+  await expect(page).toHaveURL(/\/occasions$/);
+  const send = page.getByRole('link', { name: 'ابعت على واتساب' });
+  await send.click();
+  await expect(page.getByText('اختار اليوم')).toBeVisible();
+  const day = page.getByLabel('محتاجها يوم إيه؟');
+  await expect(day).toBeFocused();
+  await day.fill('2020-01-01');
+  await expect(page.getByText(/اليوم ده بدري/)).toBeVisible();
+  await day.fill('2099-12-17');
+  await page.getByText('سبوع', { exact: true }).click();
+  await page.getByLabel('الأسامي اللي تتكتب (اختياري)').fill('سارة');
+  await page.getByLabel('لكام شخص؟ (اختياري)').fill('20');
+  const text = new URL((await send.getAttribute('href'))!).searchParams.get('text');
+  expect(text).toContain('المناسبة: سبوع\nالأسامي: سارة\nالميعاد: الخميس 17/12\nعدد الأشخاص: 20');
+});
+
+test('counting takes known words only, and always answers the same', async ({ request }) => {
+  for (const data of ['{"event":"visit"}', 'nonsense', '{"event":"send","products":["no-such-dish"]}', 'x'.repeat(9000)]) {
+    expect((await request.post('/api/count', { data })).status()).toBe(204);
+  }
+});
+
 test.describe('on a computer', () => {
   test.use({ viewport: { width: 1280, height: 800 }, isMobile: false });
 

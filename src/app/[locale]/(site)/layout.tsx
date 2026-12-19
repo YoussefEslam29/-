@@ -5,6 +5,7 @@ import { Header } from '@/components/site/header';
 import { SiteProvider } from '@/components/site/site-context';
 import { AddedNotice } from '@/features/cart/components/added-notice';
 import { AwayBanner } from '@/features/cart/components/away-banner';
+import { VisitCount } from '@/features/counts/components/visit-count';
 import { getToday } from '@/features/catalog/today';
 import { getSettings } from '@/features/settings/queries';
 import { isAway } from '@/features/settings/rules';
@@ -28,6 +29,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
           <BottomBar />
         </Suspense>
         <AddedNotice />
+        <VisitCount />
       </div>
     </SiteProvider>
   );

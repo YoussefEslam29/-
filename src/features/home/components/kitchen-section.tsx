@@ -1,12 +1,12 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { Reveal } from '@/components/motion/reveal';
-import { dailyPicks } from '@/features/catalog/daily';
+import { dailyPicks, type Orders } from '@/features/catalog/daily';
 import { text } from '@/features/catalog/rules';
 import type { Catalog, Locale } from '@/features/catalog/types';
 import { Link } from '@/i18n/navigation';
 import { DishCard } from './dish-card';
 
-export function KitchenSection({ catalog, day }: { catalog: Catalog; day: string }) {
+export function KitchenSection({ catalog, day, orders }: { catalog: Catalog; day: string; orders: Orders }) {
   const locale = useLocale() as Locale;
   const t = useTranslations('Home');
 
@@ -14,7 +14,7 @@ export function KitchenSection({ catalog, day }: { catalog: Catalog; day: string
     .map((category) => ({
       category,
       dishes: dailyPicks(
-        catalog.products.filter((product) => product.categoryId === category.id), `${day}:${category.id}`),
+        catalog.products.filter((product) => product.categoryId === category.id), `${day}:${category.id}`, 4, orders),
     }))
     .filter(({ dishes }) => dishes.length > 0);
   if (rows.length === 0) return null;

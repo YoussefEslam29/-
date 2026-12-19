@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cairoDay, dailyPicks, shuffled } from './daily';
+import { cairoDay, dailyPicks, popular, shuffled, todaysDishes } from './daily';
 import type { Product } from './types';
 
 const dish = (id: string, more: Partial<Product> = {}): Product => ({
@@ -40,6 +40,27 @@ describe('dailyPicks', () => {
   it('skips sold-out dishes and shows what is left', () => {
     const few = [dish('a'), dish('b', { soldOut: true }), dish('c')];
     expect(ids(dailyPicks(few, 'x')).sort()).toEqual(['a', 'c']);
+  });
+});
+
+describe('dailyPicks with real orders', () => {
+  it('puts the most ordered first, and the other places stay random', () => {
+    const picks = ids(dailyPicks(dishes, 'x', 4, { d7: 3, d9: 12 }));
+    expect(picks.slice(0, 2)).toEqual(['d9', 'd7']);
+    expect(new Set(picks).size).toBe(4);
+  });
+
+  it('does not count fewer than three orders, or a dish that ran out', () => {
+    const list = [dish('a', { soldOut: true }), dish('b'), dish('c')];
+    expect(ids(popular(list, { a: 50, b: 2, c: 3 }))).toEqual(['c']);
+  });
+});
+
+describe('todaysDishes', () => {
+  it('shows what she cooked today, and forgets it tomorrow by itself', () => {
+    const list = [dish('a', { todayOn: '2026-12-18' }), dish('b', { todayOn: '2026-12-17' }), dish('c'), dish('d', { todayOn: '2026-12-18', soldOut: true })];
+    expect(ids(todaysDishes(list, '2026-12-18'))).toEqual(['a']);
+    expect(todaysDishes(list, '2026-12-19')).toEqual([]);
   });
 });
 

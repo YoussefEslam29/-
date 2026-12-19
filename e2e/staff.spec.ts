@@ -124,6 +124,28 @@ test.describe('her phone', () => {
     }).toBe(0);
   });
 
+  test('marks what she cooked today, and it opens the home page', async ({ browser }) => {
+    const page = await as(browser, 'owner');
+    await page.goto('/admin/today');
+    const dish = page.getByRole('button', { name: /^رقاق/ });
+    await dish.click();
+    await expect(dish).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('status').filter({ hasText: 'اتحفظ' })).toBeVisible();
+
+    const client = await (await browser.newContext()).newPage();
+    await client.goto('/');
+    const today = client.locator('section', { has: client.getByRole('heading', { name: 'أكل النهارده' }) });
+    await expect(today.getByRole('link', { name: /رقاق/ })).toBeVisible();
+    await expect(client.getByRole('main').locator('a[href="/p/roqaq"]')).toHaveCount(1);
+
+    await dish.click();
+    await expect(dish).toHaveAttribute('aria-pressed', 'false');
+    await expect.poll(async () => {
+      await client.reload();
+      return client.getByRole('heading', { name: 'أكل النهارده' }).count();
+    }).toBe(0);
+  });
+
   test('a change that cannot be saved goes back and says so', async ({ browser }) => {
     const page = await as(browser, 'owner');
     await page.goto('/admin/sold-out');
@@ -305,6 +327,53 @@ test.describe('the manager', () => {
 });
 
 // Last, because it locks signing in for five minutes.
+test('a review shows only after the client agreed and it is published', async ({ browser }) => {
+  const page = await as(browser, 'manager');
+  const client = await (await browser.newContext()).newPage();
+  await page.goto('/admin/reviews/new');
+  await page.getByLabel('الاسم الأول').fill('سلمى');
+  await page.getByLabel('قال إيه؟').fill('المحشي تحفة');
+  await page.getByRole('button', { name: 'حفظ' }).click();
+  await page.getByRole('link', { name: /سلمى/ }).click();
+  const form = page.locator('form:visible');
+  await form.getByLabel('انشره على الموقع').check();
+  await page.getByRole('button', { name: 'حفظ' }).click();
+  await expect(form.locator('[aria-invalid="true"]')).toHaveCount(1);
+  await client.goto('/');
+  await expect(client.getByText('المحشي تحفة')).toHaveCount(0);
+
+  await form.getByLabel(/وافق/).check();
+  await page.getByRole('button', { name: 'حفظ' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'اتحفظ' })).toBeVisible();
+  await client.reload();
+  await expect(client.getByRole('heading', { name: 'قالوا عن أكلنا' })).toBeVisible();
+  await expect(client.getByText('المحشي تحفة')).toBeVisible();
+});
+
+test('the manager sees the numbers move, and she does not see them', async ({ browser }) => {
+  const manager = await as(browser, 'manager');
+  const row = (name: string) => manager.getByRole('row', { name: new RegExp(`^${name}`) }).getByRole('cell').first();
+  const read = async (name: string) => { await manager.goto('/admin'); return Number(await row(name).textContent()); };
+  const [visits, orders] = [await read('زيارات'), await read('طلبات')];
+
+  const client = await (await browser.newContext()).newPage();
+  await client.route(/wa\.me/, (route) => route.abort());
+  await client.goto('/p/okra');
+  await client.getByRole('button', { name: /^ضيف للسلة/ }).click();
+  await client.goto('/cart');
+  await client.getByLabel('الاسم').fill('منى');
+  await client.getByLabel('العنوان').fill('سموحة');
+  await client.getByRole('link', { name: 'ابعت الطلب على واتساب' }).click({ noWaitAfter: true });
+  await expect.poll(() => read('زيارات')).toBe(visits + 1);
+  await expect.poll(() => read('طلبات')).toBe(orders + 1);
+  await expect(manager.getByText('الأكتر طلباً في 30 يوم')).toBeVisible();
+
+  const owner = await as(browser, 'owner');
+  await owner.goto('/admin');
+  await expect(owner.getByRole('heading', { name: 'أهلاً منى' })).toBeVisible();
+  await expect(owner.getByText('أرقام الموقع')).toHaveCount(0);
+});
+
 test('an open cart follows the menu: a new price, a dish that ran out, days of notice, a holiday', async ({ browser }) => {
   const manager = await as(browser, 'manager');
   const client = await (await browser.newContext()).newPage();

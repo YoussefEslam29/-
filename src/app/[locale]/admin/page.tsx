@@ -3,6 +3,11 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { SignIn } from '@/features/admin/components/sign-in';
 import { SignOutButton } from '@/features/admin/components/staff-bar';
+import { NumbersBox } from '@/features/counts/components/numbers-box';
+import { summary } from '@/features/counts/rules';
+import { loadCounts } from '@/features/counts/source';
+import { text } from '@/features/catalog/rules';
+import { loadCatalog } from '@/features/catalog/source';
 import { cairoDay } from '@/features/catalog/daily';
 import { ListSkeleton } from '@/features/catalog/components/list-skeleton';
 import type { Locale } from '@/features/catalog/types';
@@ -58,10 +63,20 @@ async function AdminHome() {
           </li>
         ))}
       </ul>
+      {staff.role === 'manager' && <Suspense fallback={<ListSkeleton />}><Numbers locale={locale} /></Suspense>}
       <div className="flex items-center justify-center gap-4">
         <Link href="/admin/more" className="flex min-h-11 items-center px-3 text-sm underline underline-offset-4">{t('switches.more')}</Link>
         <SignOutButton />
       </div>
     </div>
   );
+}
+
+/** Only for the manager. Her own screen stays three buttons. */
+async function Numbers({ locale }: { locale: Locale }) {
+  const today = cairoDay(new Date());
+  const [counts, { products }] = await Promise.all([loadCounts(today), loadCatalog()]);
+  const { dishes, ...totals } = summary(counts, today);
+  const nameOf = (id: string) => products.find((product) => product.id === id)?.name ?? { ar: id };
+  return <NumbersBox {...totals} dishes={dishes.map(({ id, count }) => ({ id, count, name: text(nameOf(id), locale) }))} />;
 }

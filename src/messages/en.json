@@ -22,8 +22,10 @@
     "customTitle": "Want something special?",
     "customText": "Chocolate with names for birthdays and occasions",
     "customButton": "Order something special",
-    "customMessage": "Hello Sonaa El Saada, I would like to order something special",
-    "seeAll": "See all"
+    "seeAll": "See all",
+    "today": "Cooked today",
+    "reviews": "What people say",
+    "reviewImage": "{name}'s review on WhatsApp"
   },
   "Menu": {
     "title": "Menu",
@@ -144,7 +146,8 @@
     "pause": "Pause",
     "play": "Play",
     "poster": "Deal poster",
-    "ended": "This deal has ended"
+    "ended": "This deal has ended",
+    "popular": "Most ordered"
   },
   "Group": {
     "title": "Join our WhatsApp group",
@@ -157,6 +160,26 @@
     "slogan": "Making the taste, and making the moment",
     "slow": "Slow connection, one moment",
     "loading": "Loading"
+  },
+  "Occasions": {
+    "title": "Order something special",
+    "text": "Chocolate with names on it, and food and sweets for occasions. Fill in what you know, and we agree on the rest on WhatsApp.",
+    "occasion": "What is the occasion?",
+    "kinds": {
+      "birthday": "Birthday",
+      "engagement": "Engagement",
+      "sebou": "Sebou",
+      "other": "Something else"
+    },
+    "names": "Names to write (optional)",
+    "day": "Which day do you need it?",
+    "dayRequired": "Choose a day",
+    "dayEarly": "That day is too early. Earliest day: {day}",
+    "people": "For how many people? (optional)",
+    "budget": "Rough budget (optional)",
+    "details": "Anything else (optional)",
+    "send": "Send on WhatsApp",
+    "picture": "If you have a picture of what you want, send it in the chat."
   },
   "Admin": {
     "title": "Dashboard",
@@ -368,6 +391,17 @@
       "payNeeded": "Leave at least one way to pay",
       "wrong": "This value does not work"
     },
-    "toList": "Back to the list"
+    "toList": "Back to the list",
+    "numbers": {
+      "title": "Site numbers",
+      "today": "Today",
+      "week": "7 days",
+      "month": "30 days",
+      "visit": "Visits",
+      "send": "Orders",
+      "occasion": "Special requests",
+      "dishes": "Most ordered in 30 days",
+      "note": "An order counts when the client presses the WhatsApp button, even if the message was never sent."
+    }
   }
 }

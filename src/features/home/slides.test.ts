@@ -17,6 +17,15 @@ describe('homeSlides', () => {
 
   it('leaves out sold-out dishes', () => {
     const soldOut = sampleCatalog.products.map((product) => ({ ...product, soldOut: true }));
-    expect(homeSlides([], soldOut, '2026-12-18')).toEqual({ deals: [], dishes: [] });
+    expect(homeSlides([], soldOut, '2026-12-18')).toEqual({ deals: [], dishes: [], popular: new Set() });
+  });
+
+  it('puts the most ordered dishes with a photo before the others, and marks only them', () => {
+    const [plain, photographed] = [sampleCatalog.products.find(({ images }) => images.length === 0)!, sampleCatalog.products.filter(({ images }) => images.length > 0)];
+    const orders = { [plain.id]: 40, [photographed[3].id]: 5, [photographed[1].id]: 9, [photographed[0].id]: 2 };
+    const { dishes, popular } = homeSlides([], sampleCatalog.products, '2026-12-18', orders);
+    expect(dishes.slice(0, 2).map(({ id }) => id)).toEqual([photographed[1].id, photographed[3].id]);
+    expect([...popular]).toEqual([photographed[1].id, photographed[3].id]);
+    expect(new Set(dishes).size).toBe(dishes.length);
   });
 });

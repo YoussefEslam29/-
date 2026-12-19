@@ -29,11 +29,8 @@ export function DishCard({ product }: { product: Product }) {
           <ProductTag product={product} />
         </span>
       </Link>
-      {/* Over the lower corner of the photo, but outside the link. */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 aspect-square">
-        <AddButton product={{ id: product.id, name: product.name, variants: product.variants, soldOut: product.soldOut }}
-          className="pointer-events-auto absolute end-2 bottom-2" />
-      </div>
+      {/* Over the upper corner of the photo, but outside the link. The lower part says «الصورة جاية» when there is none. */}
+      <AddButton product={{ id: product.id, name: product.name, variants: product.variants, soldOut: product.soldOut }} className="absolute end-2 top-2" />
     </li>
   );
 }

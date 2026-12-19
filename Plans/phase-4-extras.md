@@ -25,10 +25,10 @@
 
 ## Tasks
 
-- [ ] 1. Rules with tests: today's dishes, top dishes, slides, occasion message, counting
-- [ ] 2. Counters and `/api/count`
-- [ ] 3. Today's dishes and top orders on the home page
-- [ ] 4. Reviews: dashboard and home page
-- [ ] 5. `/occasions`
-- [ ] 6. Numbers box
-- [ ] 7. Browser tests, full check, commit
+- [x] 1. Rules with tests: today's dishes, top dishes, slides, occasion message, counting
+- [x] 2. Counters and `/api/count`
+- [x] 3. Today's dishes and top orders on the home page
+- [x] 4. Reviews: dashboard and home page
+- [x] 5. `/occasions`
+- [x] 6. Numbers box
+- [x] 7. Browser tests, full check, commit

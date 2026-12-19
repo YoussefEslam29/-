@@ -297,3 +297,19 @@ test('the group invite is the last thing on the page', async ({ page }) => {
   await expect(links.last()).toHaveText('ادخل الجروب');
   await expect(links.last()).toHaveAttribute('href', /^https:\/\/chat\.whatsapp\.com\//);
 });
+
+test('the most ordered dish is marked in the slider and comes first in its category', async ({ page }) => {
+  await page.goto('/');
+  const slides = page.getByRole('region').locator('li:not([aria-hidden])');
+  await expect(slides.filter({ hasText: 'الأكتر طلباً' })).toHaveCount(1);
+  await expect(slides.filter({ hasText: 'الأكتر طلباً' })).toContainText('فلفل');
+  const ready = page.getByRole('link', { name: 'شوف الكل: جاهز على التسوية' }).locator('xpath=../..');
+  await expect(ready.getByRole('listitem').first()).toContainText('فلفل');
+});
+
+test('nothing is said about today or about reviews while there are none', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'من المطبخ' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'أكل النهارده' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'قالوا عن أكلنا' })).toHaveCount(0);
+});

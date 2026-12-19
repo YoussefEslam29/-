@@ -6,6 +6,7 @@ import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { MongoMemoryReplSet } from 'mongodb-memory-server-core';
+import { cairoDay } from '../src/features/catalog/daily';
 import type { Deal } from '../src/features/deals/types';
 import { PORT, RUN_FILE, type Run } from './run';
 
@@ -38,10 +39,15 @@ async function main() {
 
   // Imported here and not above, so they see the settings.
   const { seed } = await import('../src/features/admin/seed');
+  const { saveHits } = await import('../src/features/counts/source');
+  const { CounterModel } = await import('../src/models/counter');
   const { saveStaff } = await import('../src/features/admin/staff');
   const password = () => randomBytes(12).toString('hex');
   const run: Run = { owner: { phone: '01000000001', password: password() }, manager: { phone: '01000000002', password: password() } };
   await seed(undefined, deals);
+  // Enough orders for one dish to be called the most ordered.
+  await saveHits(cairoDay(new Date()), [{ event: 'order', product: 'peppers' }]);
+  await CounterModel.updateMany({}, { count: 5 });
   await saveStaff({ ...run.owner, name: 'منى', role: 'owner' });
   await saveStaff({ ...run.manager, name: 'يوسف', role: 'manager' });
   await mkdir('e2e/.auth', { recursive: true });

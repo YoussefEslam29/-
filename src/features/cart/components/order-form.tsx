@@ -6,6 +6,7 @@ import { useRef, useState } from 'react';
 import { AreaBox, TextBox } from '@/components/site/form';
 import { Button, buttonVariants } from '@/components/ui/button';
 import type { Locale } from '@/features/catalog/types';
+import { countHit } from '@/features/counts/send';
 import { isAway } from '@/features/settings/rules';
 import { dayLabel } from '@/lib/days';
 import { phoneDisplay } from '@/lib/input';
@@ -104,8 +105,13 @@ export function OrderForm({ rows, check }: { rows: CheckedLine[]; check?: CartCh
           {/* A normal link, so no browser blocks it. */}
           <a href={href} className={cn(buttonVariants(), 'min-h-13 w-full text-base')}
             onClick={(event) => {
-              if (complete()) cartStore.markSent();
-              else event.preventDefault();
+              if (!complete()) {
+                event.preventDefault();
+                return;
+              }
+              // Pressing twice is still one order.
+              if (!sent) countHit({ event: 'send', products: rows.map(({ line }) => line.productId) });
+              cartStore.markSent();
             }}>
             <MessageCircle aria-hidden="true" />{t('send')}
           </a>
