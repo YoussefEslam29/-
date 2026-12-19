@@ -239,6 +239,7 @@ Phase 0 does not block phase 1. It can run alongside phases 1 and 2.
 **Also in phase 5:**
 
 - `MONGODB_URI` is really set on the host. Without it the site quietly shows the built-in menu, whose prices may be out of date.
+- Once she says yes: remove the `X-Robots-Tag: noindex` header in `next.config.ts` and its test. Until then Google is asked not to list the site.
 - `robots.txt` and a sitemap, so Google finds the menu.
 - `NEXT_PUBLIC_SITE_URL` and `BETTER_AUTH_URL` use the new domain, then redeploy.
 - Security headers, and a first backup that was also restored once as a test.

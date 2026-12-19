@@ -103,6 +103,15 @@ test('shared links carry a name and a picture', async ({ page }) => {
   }
 });
 
+// Until she says yes to the public site. Remove it with the header in next.config.ts at launch.
+test('search engines are asked not to list the site yet', async ({ request }) => {
+  for (const path of ['/', '/en', '/p/peas', '/photos/peas.jpg', '/_next/image?url=%2Fphotos%2Fpeas.jpg&w=640&q=75']) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    expect(response.headers()['x-robots-tag'], path).toBe('noindex');
+  }
+});
+
 for (const path of ['/', '/menu', '/menu/ready', '/p/names-chocolate', '/about', '/en', '/deals/test-deal']) {
   test(`no sideways scroll on a phone: ${path}`, async ({ page }) => {
     await page.goto(path);
