@@ -30,7 +30,7 @@ export function KitchenSection({ catalog, day }: { catalog: Catalog; day: string
             <div className="mb-1 flex items-center justify-between gap-3">
               <h3 className="font-heading text-xl font-bold text-primary">{name}</h3>
               <Link href={`/menu/${category.id}`} aria-label={`${t('seeAll')}: ${name}`}
-                className="flex min-h-11 items-center text-sm font-medium underline-offset-4 hover:underline">
+                className="flex min-h-11 min-w-11 items-center justify-end text-sm font-medium underline-offset-4 hover:underline">
                 {t('seeAll')}
               </Link>
             </div>
