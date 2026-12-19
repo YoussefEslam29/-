@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useWhatsapp } from '@/components/site/whatsapp-context';
+import { useWhatsapp } from '@/components/site/site-context';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 

@@ -13,6 +13,7 @@ import { isReady, isRunning } from '@/features/deals/rules';
 import type { ReadyDeal } from '@/features/deals/types';
 import { getDeals } from '@/features/deals/source';
 import { getSettings } from '@/features/settings/queries';
+import { isAway } from '@/features/settings/rules';
 import { Link } from '@/i18n/navigation';
 import { shareUrl } from '@/lib/cloudinary';
 import { dayLabel } from '@/lib/days';
@@ -58,9 +59,10 @@ async function DealContent({ params }: Pick<Props, 'params'>) {
   const locale = (await getLocale()) as Locale;
   const t = await getTranslations('Deals');
   const home = await getTranslations('Home');
-  const { whatsapp } = await getSettings();
+  const settings = await getSettings();
   const name = text(deal.name, locale);
-  const running = isRunning(deal, await getToday());
+  const today = await getToday();
+  const running = isRunning(deal, today);
 
   return (
     <article className="space-y-4">
@@ -78,7 +80,10 @@ async function DealContent({ params }: Pick<Props, 'params'>) {
             )}
           </p>
           <p className="font-medium text-offer">{t('until', { date: dayLabel(deal.lastDay, locale) })}</p>
-          <a href={whatsappUrl(whatsapp, t('orderMessage', { name }))} className={cn(buttonVariants(), 'min-h-12 w-full text-base')}>{t('order')}</a>
+          {/* The holiday banner at the top says when orders are back. */}
+          {!isAway(settings, today) && (
+            <a href={whatsappUrl(settings.whatsapp, t('orderMessage', { name }))} className={cn(buttonVariants(), 'min-h-12 w-full text-base')}>{t('order')}</a>
+          )}
         </>
       ) : (
         <>

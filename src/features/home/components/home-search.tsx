@@ -4,7 +4,7 @@ import { MessageCircle, Search, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useAnimate } from 'motion/react-mini';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { useWhatsapp } from '@/components/site/whatsapp-context';
+import { useWhatsapp } from '@/components/site/site-context';
 import { buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ProductRow } from '@/features/catalog/components/product-row';

@@ -3,11 +3,11 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { buttonVariants } from '@/components/ui/button';
+import { ChooseSize } from '@/features/cart/components/choose-size';
 import { ListSkeleton } from '@/features/catalog/components/list-skeleton';
 import { PhotoGallery } from '@/features/catalog/components/photo-gallery';
 import { ProductTag } from '@/features/catalog/components/product-tag';
 import { ShareButton } from '@/features/catalog/components/share-button';
-import { VariantList } from '@/features/catalog/components/variant-list';
 import { getCatalog } from '@/features/catalog/queries';
 import { text } from '@/features/catalog/rules';
 import type { Locale } from '@/features/catalog/types';
@@ -57,14 +57,14 @@ async function ProductContent({ params }: Pick<Props, 'params'>) {
   const name = text(product.name, locale);
 
   return (
-    <article className="space-y-4">
+    <article data-dish className="space-y-4">
       <PhotoGallery id={product.id} images={product.images} name={name} />
       <h1 className="font-heading text-3xl font-bold">{name}</h1>
       {product.description ? <p>{text(product.description, locale)}</p> : null}
       <ProductTag product={product} />
-      <VariantList variants={product.variants} />
+      <ChooseSize product={{ id: product.id, name: product.name, variants: product.variants, soldOut: product.soldOut }} docked />
       <div className="flex flex-wrap gap-2">
-        <a href={whatsappUrl(whatsapp, t('askMessage', { name }))} className={cn(buttonVariants(), 'min-h-11 flex-1')}>
+        <a href={whatsappUrl(whatsapp, t('askMessage', { name }))} className={cn(buttonVariants({ variant: 'outline' }), 'min-h-11 flex-1')}>
           {t('ask')}
         </a>
         <ShareButton title={name} />

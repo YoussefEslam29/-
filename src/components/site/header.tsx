@@ -2,6 +2,7 @@ import { MessageCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Suspense } from 'react';
 import { buttonVariants } from '@/components/ui/button';
+import { CartIcon } from '@/features/cart/components/cart-icon';
 import { Link } from '@/i18n/navigation';
 import { whatsappUrl } from '@/lib/site';
 import { cn } from '@/lib/utils';
@@ -21,6 +22,7 @@ export function Header({ whatsapp }: { whatsapp: string }) {
           <HeaderLinks />
         </Suspense>
         <div className="flex items-center justify-end gap-2">
+          <Link href="/cart" className="hidden min-h-11 items-center gap-4 rounded-full border bg-card px-4 font-medium md:flex"><CartIcon />{nav('cart')}</Link>
           <a href={whatsappUrl(whatsapp)} className={cn(buttonVariants(), 'hidden min-h-11 px-4 md:inline-flex')}>
             <MessageCircle aria-hidden="true" />{nav('whatsapp')}
           </a>

@@ -18,6 +18,8 @@ async function signIn(page: Page, phone: string, password: string) {
 /** A phone where this person is already signed in. */
 async function as(browser: Browser, who: keyof Run): Promise<Page> {
   const context = await browser.newContext({ storageState: stateOf(who) });
+  // The photos of the made-up Cloudinary account are not asked for over the internet.
+  await context.route('https://res.cloudinary.com/**', (route) => route.abort());
   return context.newPage();
 }
 
@@ -303,6 +305,74 @@ test.describe('the manager', () => {
 });
 
 // Last, because it locks signing in for five minutes.
+test('an open cart follows the menu: a new price, a dish that ran out, days of notice, a holiday', async ({ browser }) => {
+  const manager = await as(browser, 'manager');
+  const client = await (await browser.newContext()).newPage();
+  const send = client.getByRole('link', { name: 'ابعت الطلب على واتساب' });
+  const day = client.getByLabel(/عايز الطلب يوم إيه/);
+  const saved = () => expect(manager.getByRole('status').filter({ hasText: 'اتحفظ' })).toBeVisible();
+
+  for (const id of ['bechamel', 'okra']) {
+    await client.goto(`/p/${id}`);
+    await client.getByRole('button', { name: /^ضيف للسلة/ }).click();
+  }
+  await client.goto('/cart');
+  await client.getByLabel('الاسم').fill('منى');
+  await client.getByLabel('العنوان').fill('سموحة');
+  await expect(send).toBeVisible();
+
+  // The price goes up and the dish now needs two days.
+  await manager.goto('/admin/products/bechamel');
+  await manager.getByLabel('السعر بالجنيه').first().fill('175');
+  await manager.getByLabel('محتاج كام يوم حجز؟').fill('2');
+  await manager.getByRole('button', { name: 'حفظ' }).click();
+  await saved();
+  await client.reload();
+  await expect(client.getByText('السعر اتغيّر. كان: 160 ج.م')).toBeVisible();
+  await send.click();
+  await expect(client.getByText(/اختار اليوم\. أقرب يوم/)).toBeVisible();
+  await day.fill(await client.evaluate(() => new Date(Date.now() + 864e5).toISOString().slice(0, 10)));
+  await send.click();
+  await expect(client.getByText(/اليوم ده بدري/)).toBeVisible();
+  await day.fill('2099-12-17');
+  await expect(client.getByText(/اليوم ده بدري/)).toBeHidden();
+  const text = new URL((await send.getAttribute('href'))!).searchParams.get('text');
+  expect(text).toContain('بشاميل (قالب لفردين) — 175 ج.م');
+  expect(text).toContain('الميعاد: الخميس 17/12');
+
+  // It runs out.
+  await manager.goto('/admin/sold-out');
+  await manager.getByRole('button', { name: /^بشاميل/ }).click();
+  await saved();
+  await client.reload();
+  await expect(client.getByText('خلص، مش هينفع يتبعت مع الطلب')).toBeVisible();
+  await expect(client.getByRole('button', { name: 'ابعت الطلب على واتساب' })).toBeDisabled();
+  await client.getByRole('button', { name: 'شيل بشاميل' }).click();
+  await expect(send).toBeVisible();
+  await client.goto('/p/bechamel');
+  await expect(client.getByRole('button', { name: /^ضيف للسلة/ })).toHaveCount(0);
+
+  // She goes away.
+  await manager.goto('/admin/away');
+  await manager.getByLabel('راجعين يوم إيه؟').fill('2099-12-17');
+  await manager.getByRole('button', { name: 'وقفي الطلبات' }).click();
+  await saved();
+  await client.goto('/menu/ready');
+  await expect(client.getByText('والطلبات راجعة يوم الخميس 17/12')).toBeVisible();
+  await expect(client.getByRole('button', { name: /للسلة$/ })).toHaveCount(0);
+  await client.goto('/cart');
+  await expect(client.getByRole('button', { name: 'ابعت الطلب على واتساب' })).toBeDisabled();
+  await client.goto('/deals/test-deal');
+  await expect(client.getByRole('heading', { name: 'عرض التجربة' })).toBeVisible();
+  await expect(client.getByRole('link', { name: 'اطلب العرض' })).toHaveCount(0);
+
+  await manager.reload();
+  await manager.getByRole('button', { name: 'افتحي الطلبات دلوقتي' }).click();
+  await saved();
+  await client.goto('/menu/ready');
+  await expect(client.getByRole('button', { name: /للسلة$/ }).first()).toBeVisible();
+});
+
 test('too many tries are stopped', async ({ page }) => {
   await page.goto('/admin');
   const answers: number[] = [];

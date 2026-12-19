@@ -1,6 +1,7 @@
 import { useLocale } from 'next-intl';
 import { ViewTransition } from 'react';
 import { Photo } from '@/components/site/photo';
+import { AddButton } from '@/features/cart/components/add-button';
 import { PriceLabel } from '@/features/catalog/components/price-label';
 import { ProductTag } from '@/features/catalog/components/product-tag';
 import { priceSummary, text } from '@/features/catalog/rules';
@@ -12,7 +13,7 @@ export function DishCard({ product }: { product: Product }) {
   const name = text(product.name, locale);
 
   return (
-    <li>
+    <li data-dish className="relative">
       {/* The whole dish page is fetched early. With only its shell, the photo would have nothing to grow into. */}
       <Link href={`/p/${product.id}`} prefetch
         className="group flex h-full flex-col overflow-hidden rounded-2xl border bg-card transition-transform active:scale-[0.97] motion-reduce:transition-none">
@@ -28,6 +29,11 @@ export function DishCard({ product }: { product: Product }) {
           <ProductTag product={product} />
         </span>
       </Link>
+      {/* Over the lower corner of the photo, but outside the link. */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 aspect-square">
+        <AddButton product={{ id: product.id, name: product.name, variants: product.variants, soldOut: product.soldOut }}
+          className="pointer-events-auto absolute end-2 bottom-2" />
+      </div>
     </li>
   );
 }

@@ -24,11 +24,11 @@
 
 ## Tasks
 
-- [ ] 1. Rules with tests: cart changes, checking against the menu, totals, dates, the message
-- [ ] 2. Cart store, add button, size sheet, fly-to-cart
-- [ ] 3. `/cart` page and `/api/cart`
-- [ ] 4. Holiday banner and paused ordering
-- [ ] 5. Cart in the phone bar and the top bar
-- [ ] 6. Browser tests: an order in both languages, a changed price, a sold-out dish, notice dates, holiday
-- [ ] 7. Full check, commit
+- [x] 1. Rules with tests: cart changes, checking against the menu, totals, dates, the message
+- [x] 2. Cart store, add button, size sheet, fly-to-cart
+- [x] 3. `/cart` page and `/api/cart`
+- [x] 4. Holiday banner and paused ordering
+- [x] 5. Cart in the phone bar and the top bar
+- [x] 6. Browser tests: an order in both languages, a changed price, a sold-out dish, notice dates, holiday
+- [x] 7. Full check, commit
 - [ ] 8. **With you:** send one real order from a real phone, and one with 30 dishes
