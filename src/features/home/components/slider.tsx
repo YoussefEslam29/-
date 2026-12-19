@@ -109,7 +109,8 @@ export function Slider({ title, slides }: { title: string; slides: Slide[] }) {
                         loading={index < 2 ? 'eager' : 'lazy'} className="object-cover" />
                       <span className="absolute inset-0 bg-linear-to-t from-[#2b1b14]/90 via-[#2b1b14]/10 via-50% to-transparent" />
                       {slide.tag && (
-                        <span className={cn('absolute start-3 top-3 rounded-full px-3 py-1 text-sm font-bold', slide.tag === 'deal' ? 'bg-[#a94e5e]' : 'bg-[#c9a24b] text-[#2b1b14]')}>
+                        // Only on the slide in the middle. On the faded ones it is too pale to read.
+                        <span className={cn('absolute start-3 top-3 rounded-full px-3 py-1 text-sm font-bold transition-opacity duration-500 motion-reduce:transition-none', far > 0 && 'opacity-0', slide.tag === 'deal' ? 'bg-[#a94e5e]' : 'bg-[#c9a24b] text-[#2b1b14]')}>
                           {t(slide.tag === 'deal' ? 'tag' : 'popular')}
                         </span>
                       )}

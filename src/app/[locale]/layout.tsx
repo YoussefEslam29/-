@@ -4,6 +4,7 @@ import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import { ThemeProvider } from '@/components/theme-provider';
 import { DirectionProvider } from '@/components/ui/direction';
 import { routing } from '@/i18n/routing';
+import { siteUrl } from '@/lib/site';
 import { fontClasses } from '../fonts';
 import '../globals.css';
 
@@ -14,7 +15,7 @@ export function generateStaticParams() {
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Meta');
   return {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
+    metadataBase: new URL(siteUrl()),
     title: { default: t('title'), template: `%s | ${t('title')}` },
     description: t('description'),
     // Pages that set their own openGraph must name a picture again: it replaces this whole object.

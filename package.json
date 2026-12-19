@@ -14,7 +14,9 @@
     "seed": "tsx --env-file=.env.local scripts/seed.ts",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "staff": "tsx --env-file=.env.local scripts/staff.ts"
+    "staff": "tsx --env-file=.env.local scripts/staff.ts",
+    "backup": "tsx --env-file=.env.local scripts/backup.ts",
+    "restore": "tsx --env-file=.env.local scripts/restore.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

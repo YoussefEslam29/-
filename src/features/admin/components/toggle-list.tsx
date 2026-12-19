@@ -31,7 +31,7 @@ export function ToggleList({ kind, groups, on, off }: { kind: keyof typeof actio
                     item.on && 'border-primary bg-accent')}>
                   <span className="relative size-14 shrink-0 overflow-hidden rounded-lg"><Photo src={item.image} alt="" sizes="56px" /></span>
                   <span className="flex-1 text-lg font-bold">{item.name}</span>
-                  <span className={cn('flex items-center gap-1 text-sm', item.on ? 'font-bold text-primary' : 'text-muted-foreground')}>
+                  <span className={cn('flex items-center gap-1 text-sm', item.on ? 'font-bold text-accent-foreground' : 'text-muted-foreground')}>
                     {item.on && <Check className="size-4" aria-hidden="true" />}{item.on ? on : off}
                   </span>
                 </button>

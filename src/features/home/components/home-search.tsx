@@ -56,7 +56,12 @@ export function HomeSearch({ catalog, day, ideas }: Props) {
     <div className={cn('relative mx-auto -mt-8 mb-4 h-16 max-w-2xl', open ? 'z-30' : 'z-10')}>
       <div ref={panel} tabIndex={open ? -1 : undefined} role={open ? 'dialog' : undefined} aria-modal={open || undefined} aria-label={open ? t('label') : undefined}
         className={cn(open && 'fixed inset-0 overflow-y-auto overscroll-contain bg-background px-4 pb-10 outline-none')}
-        onKeyDown={(event) => { if (open && event.key === 'Escape') leave(); }}
+        onKeyDown={(event) => {
+          if (!open || event.key !== 'Escape') return;
+          leave();
+          // Someone with a keyboard goes on from the box, not from the top of the page.
+          bar.current.querySelector('input')?.focus({ preventScroll: true });
+        }}
         onBlur={(event) => {
           const next = event.relatedTarget as Node | null;
           if (open && next && !panel.current?.contains(next)) leave();

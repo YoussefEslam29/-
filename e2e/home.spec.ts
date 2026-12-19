@@ -116,6 +116,7 @@ test.describe('search', () => {
     await panel.getByRole('listitem').first().getByRole('button').click();
     await expect(panel.locator('a[href*="/p/"]').first()).toBeVisible();
     await page.keyboard.press('Escape');
+    await expect(searchBox(page)).toBeFocused();
     await expect(panel).toHaveCount(0);
   });
 

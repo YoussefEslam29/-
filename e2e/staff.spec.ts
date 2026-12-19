@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { RUN_FILE, type Run } from './run';
 
@@ -16,12 +17,14 @@ async function signIn(page: Page, phone: string, password: string) {
 }
 
 /** A phone where this person is already signed in. */
-async function as(browser: Browser, who: keyof Run): Promise<Page> {
-  const context = await browser.newContext({ storageState: stateOf(who) });
-  // The photos of the made-up Cloudinary account are not asked for over the internet.
+// The photos of the made-up Cloudinary account are not asked for over the internet.
+async function open(browser: Browser, storageState?: string): Promise<Page> {
+  const context = await browser.newContext({ storageState });
   await context.route('https://res.cloudinary.com/**', (route) => route.abort());
   return context.newPage();
 }
+
+const as = (browser: Browser, who: keyof Run) => open(browser, stateOf(who));
 
 /** A 600 x 400 picture, made in the browser so it is a real one. */
 async function photo(page: Page): Promise<{ name: string; mimeType: string; buffer: Buffer }> {
@@ -112,7 +115,7 @@ test.describe('her phone', () => {
     await expect(dish).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByRole('status').filter({ hasText: 'اتحفظ' })).toBeVisible();
 
-    const client = await (await browser.newContext()).newPage();
+    const client = await open(browser);
     await client.goto('/p/peas-carrots');
     await expect(client.getByRole('main').getByText('خلص', { exact: true })).toBeVisible();
 
@@ -132,7 +135,7 @@ test.describe('her phone', () => {
     await expect(dish).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByRole('status').filter({ hasText: 'اتحفظ' })).toBeVisible();
 
-    const client = await (await browser.newContext()).newPage();
+    const client = await open(browser);
     await client.goto('/');
     const today = client.locator('section', { has: client.getByRole('heading', { name: 'أكل النهارده' }) });
     await expect(today.getByRole('link', { name: /رقاق/ })).toBeVisible();
@@ -329,7 +332,7 @@ test.describe('the manager', () => {
 // Last, because it locks signing in for five minutes.
 test('a review shows only after the client agreed and it is published', async ({ browser }) => {
   const page = await as(browser, 'manager');
-  const client = await (await browser.newContext()).newPage();
+  const client = await open(browser);
   await page.goto('/admin/reviews/new');
   await page.getByLabel('الاسم الأول').fill('سلمى');
   await page.getByLabel('قال إيه؟').fill('المحشي تحفة');
@@ -356,7 +359,7 @@ test('the manager sees the numbers move, and she does not see them', async ({ br
   const read = async (name: string) => { await manager.goto('/admin'); return Number(await row(name).textContent()); };
   const [visits, orders] = [await read('زيارات'), await read('طلبات')];
 
-  const client = await (await browser.newContext()).newPage();
+  const client = await open(browser);
   await client.route(/wa\.me/, (route) => route.abort());
   await client.goto('/p/okra');
   await client.getByRole('button', { name: /^ضيف للسلة/ }).click();
@@ -376,7 +379,7 @@ test('the manager sees the numbers move, and she does not see them', async ({ br
 
 test('an open cart follows the menu: a new price, a dish that ran out, days of notice, a holiday', async ({ browser }) => {
   const manager = await as(browser, 'manager');
-  const client = await (await browser.newContext()).newPage();
+  const client = await open(browser);
   const send = client.getByRole('link', { name: 'ابعت الطلب على واتساب' });
   const day = client.getByLabel(/عايز الطلب يوم إيه/);
   const saved = () => expect(manager.getByRole('status').filter({ hasText: 'اتحفظ' })).toBeVisible();
@@ -441,6 +444,23 @@ test('an open cart follows the menu: a new price, a dish that ran out, days of n
   await client.goto('/menu/ready');
   await expect(client.getByRole('button', { name: /للسلة$/ }).first()).toBeVisible();
 });
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`the dashboard passes the accessibility check, ${colorScheme}`, async ({ browser }) => {
+    test.setTimeout(90_000);
+    const page = await as(browser, 'manager');
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    const problems: string[] = [];
+    for (const path of ['', '/sold-out', '/today', '/away', '/more', '/products', '/products/peas', '/products/new', '/categories', '/categories/ready', '/offers', '/offers/new', '/reviews', '/reviews/new', '/settings']) {
+      await page.goto(`/admin${path}`);
+      await expect(page.getByRole('heading', { level: 1 }), path).toBeVisible();
+      await page.waitForTimeout(250);
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      problems.push(...violations.map(({ id, nodes }) => `${path} ${id}: ${nodes[0].html} ${nodes[0].failureSummary}`));
+    }
+    expect(problems).toEqual([]);
+  });
+}
 
 test('too many tries are stopped', async ({ page }) => {
   await page.goto('/admin');

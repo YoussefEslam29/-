@@ -6,16 +6,18 @@
 
 ## In the code
 
-- [ ] 1. Security headers
-- [ ] 2. `robots.txt` and a sitemap with every dish in both languages
-- [ ] 3. `npm run backup` and `npm run restore`, tried once on a test database
-- [ ] 4. Accessibility: automatic check of every public page and the admin area, light and dark; focus returns to the search box after Esc
-- [ ] 5. Speed check of the built site
-- [ ] 6. A dish can have one short video
+- [x] 1. Security headers
+- [x] 2. `robots.txt` and a sitemap with every dish in both languages
+- [x] 3. `npm run backup` and `npm run restore`, tried once on a test database
+- [x] 4. Accessibility: automatic check of every public page and the admin area, light and dark; focus returns to the search box after Esc
+- [x] 5. Speed check of the built site
+- [x] 6. A dish can have one short video
+
+Measured on 19 December 2026, on a simulated slow phone (slow 4G, processor 4 times slower): text shows after about 1.1 seconds, the main photo after 2.3 to 3.2 seconds, and nothing jumps while a page loads.
 
 ## Only you can do these
 
-- [ ] Fill in `.env.local`: `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, and the three Cloudinary keys
+- [ ] `npm install`, then fill in `.env.local`: `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, and the three Cloudinary keys
 - [ ] Run `npm run staff` twice: one account for her, one for you
 - [ ] Run `npm run seed` again (it adds only what is missing) and `npm run add-photos`
 - [ ] Vercel: connect the repository, add the same variables, region Frankfurt. Its free plan is for non-commercial use ([technical.md](technical.md), section 3), and Netlify is the fallback

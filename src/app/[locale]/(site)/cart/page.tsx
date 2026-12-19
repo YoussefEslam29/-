@@ -11,7 +11,8 @@ export default async function CartPage() {
   const t = await getTranslations('Cart');
 
   return (
-    <div className="space-y-4">
+    // As tall as the screen, so the footer does not jump up when the phone turns out to have an empty cart.
+    <div className="min-h-svh space-y-4">
       <h1 className="font-heading text-3xl font-bold">{t('title')}</h1>
       <CartView />
     </div>

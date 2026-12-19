@@ -41,6 +41,7 @@ async function main() {
   const { seed } = await import('../src/features/admin/seed');
   const { saveHits } = await import('../src/features/counts/source');
   const { CounterModel } = await import('../src/models/counter');
+  const { ProductModel } = await import('../src/models/product');
   const { saveStaff } = await import('../src/features/admin/staff');
   const password = () => randomBytes(12).toString('hex');
   const run: Run = { owner: { phone: '01000000001', password: password() }, manager: { phone: '01000000002', password: password() } };
@@ -48,6 +49,7 @@ async function main() {
   // Enough orders for one dish to be called the most ordered.
   await saveHits(cairoDay(new Date()), [{ event: 'order', product: 'peppers' }]);
   await CounterModel.updateMany({}, { count: 5 });
+  await ProductModel.updateOne({ _id: 'roqaq' }, { video: 'https://res.cloudinary.com/test-cloud/video/upload/v1/sonaa/roqaq.mp4' });
   await saveStaff({ ...run.owner, name: 'منى', role: 'owner' });
   await saveStaff({ ...run.manager, name: 'يوسف', role: 'manager' });
   await mkdir('e2e/.auth', { recursive: true });

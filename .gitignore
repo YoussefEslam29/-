@@ -46,6 +46,9 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 /e2e/.auth/
+
+# made by npm run backup
+/backups/
 /.claude/settings.local.json
 
 storybook-static/

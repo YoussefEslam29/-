@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { buttonVariants } from '@/components/ui/button';
 import { ChooseSize } from '@/features/cart/components/choose-size';
+import { DishVideo } from '@/features/catalog/components/dish-video';
 import { ListSkeleton } from '@/features/catalog/components/list-skeleton';
 import { PhotoGallery } from '@/features/catalog/components/photo-gallery';
 import { ProductTag } from '@/features/catalog/components/product-tag';
@@ -69,6 +70,7 @@ async function ProductContent({ params }: Pick<Props, 'params'>) {
         </a>
         <ShareButton title={name} />
       </div>
+      {product.video && <DishVideo src={product.video} name={name} />}
     </article>
   );
 }

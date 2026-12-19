@@ -42,7 +42,9 @@
     "share": "Share",
     "copied": "Link copied",
     "ask": "Ask about it on WhatsApp",
-    "askMessage": "Hello Sonaa El Saada, I would like to ask about: {name}"
+    "askMessage": "Hello Sonaa El Saada, I would like to ask about: {name}",
+    "video": "Video",
+    "videoOf": "Video of {name}"
   },
   "Cart": {
     "title": "Cart",
