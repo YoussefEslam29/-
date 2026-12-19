@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { priceSummary, searchProducts, text, visibleCategories, visibleProducts } from './rules';
+import { priceSummary, searchProducts, text, visibleCatalog, visibleCategories, visibleProducts } from './rules';
 import type { Category, Product } from './types';
 
 const product = (over: Partial<Product>): Product => ({
@@ -30,6 +30,34 @@ describe('visibility', () => {
     ];
     const products = ['late', 'early', 'off'].map((id) => product({ id, categoryId: id }));
     expect(visibleCategories(categories, products).map((c) => c.id)).toEqual(['early', 'late']);
+  });
+});
+
+describe('visibleCatalog', () => {
+  const categories = [
+    category('late', { order: 2 }), category('early', { order: 1 }), category('off', { hidden: true }),
+  ];
+
+  it('drops a hidden category together with its dishes', () => {
+    const products = [product({ id: 'a', categoryId: 'early' }), product({ id: 'b', categoryId: 'off' })];
+    const result = visibleCatalog({ categories, products });
+    expect(result.products.map((p) => p.id)).toEqual(['a']);
+    expect(result.categories.map((c) => c.id)).toEqual(['early']);
+  });
+
+  it('drops a hidden dish and a dish whose category does not exist', () => {
+    const products = [
+      product({ id: 'a', categoryId: 'early' }), product({ id: 'b', categoryId: 'early', hidden: true }),
+      product({ id: 'c', categoryId: 'missing' }),
+    ];
+    expect(visibleCatalog({ categories, products }).products.map((p) => p.id)).toEqual(['a']);
+  });
+
+  it('keeps the other dishes, with their categories in order', () => {
+    const products = [product({ id: 'a', categoryId: 'late' }), product({ id: 'b', categoryId: 'early' })];
+    const result = visibleCatalog({ categories, products });
+    expect(result.categories.map((c) => c.id)).toEqual(['early', 'late']);
+    expect(result.products.map((p) => p.id)).toEqual(['a', 'b']);
   });
 });
 

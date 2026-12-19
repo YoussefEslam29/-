@@ -55,10 +55,12 @@ export default async function HomePage() {
       )}
       {slides.length > 0 && <Slider title={deals.length > 0 ? deal('title') : deal('titleNoDeals')} slides={slides} />}
       <div className="mx-auto max-w-6xl space-y-10 px-4 pt-8">
-        <section className="space-y-3">
-          <h2 className="font-heading text-2xl font-bold">{t('categories')}</h2>
-          <CategoryBox categories={catalog.categories} />
-        </section>
+        {catalog.categories.length > 0 && (
+          <section className="space-y-3">
+            <h2 className="font-heading text-2xl font-bold">{t('categories')}</h2>
+            <CategoryBox categories={catalog.categories} />
+          </section>
+        )}
         <KitchenSection catalog={catalog} day={day} />
         <Reveal as="section" className="overflow-hidden rounded-3xl border border-primary bg-card text-center md:grid md:grid-cols-2 md:items-center">
           <div className="relative aspect-[4/3]">

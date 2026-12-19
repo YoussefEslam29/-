@@ -10,13 +10,19 @@ export function KitchenSection({ catalog, day }: { catalog: Catalog; day: string
   const locale = useLocale() as Locale;
   const t = useTranslations('Home');
 
+  const rows = catalog.categories
+    .map((category) => ({
+      category,
+      dishes: dailyPicks(
+        catalog.products.filter((product) => product.categoryId === category.id), `${day}:${category.id}`),
+    }))
+    .filter(({ dishes }) => dishes.length > 0);
+  if (rows.length === 0) return null;
+
   return (
     <section className="space-y-6">
       <h2 className="font-heading text-2xl font-bold">{t('fromKitchen')}</h2>
-      {catalog.categories.map((category) => {
-        const dishes = dailyPicks(
-          catalog.products.filter((product) => product.categoryId === category.id), `${day}:${category.id}`);
-        if (dishes.length === 0) return null;
+      {rows.map(({ category, dishes }) => {
         const name = text(category.name, locale);
 
         return (

@@ -1,4 +1,4 @@
-import type { Category, Locale, LocalizedText, Product } from './types';
+import type { Catalog, Category, Locale, LocalizedText, Product } from './types';
 
 export type PriceSummary =
   | { kind: 'ask' }
@@ -18,6 +18,14 @@ export function visibleCategories(categories: Category[], products: Product[]): 
   return categories
     .filter((category) => !category.hidden && used.has(category.id))
     .sort((a, b) => a.order - b.order);
+}
+
+/** What clients may see. A dish of a hidden category is hidden too. */
+export function visibleCatalog({ categories, products }: Catalog): Catalog {
+  const visible = visibleProducts(products);
+  const shown = visibleCategories(categories, visible);
+  const ids = new Set(shown.map((category) => category.id));
+  return { categories: shown, products: visible.filter((product) => ids.has(product.categoryId)) };
 }
 
 export function priceSummary(product: Product): PriceSummary {
