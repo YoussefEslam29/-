@@ -9,6 +9,9 @@ import { getCatalog } from '@/features/catalog/queries';
 import { text } from '@/features/catalog/rules';
 import type { Locale } from '@/features/catalog/types';
 
+// The first visitor after a change waits for the new page. Without this they get the menu as it was at the last build.
+export const ensureStatic = 'navigation';
+
 type Props = PageProps<'/[locale]/menu/[category]'>;
 
 export async function generateStaticParams() {

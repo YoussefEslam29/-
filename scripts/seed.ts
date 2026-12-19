@@ -1,18 +1,11 @@
+// Copies the built-in menu and the first offers to MongoDB. Only into parts that are still empty, so it is safe to run again.
+//   npm run seed
 import mongoose from 'mongoose';
-import { sampleCatalog } from '../src/features/catalog/sample';
-import { connectDb } from '../src/lib/db';
-import { CategoryModel } from '../src/models/category';
-import { ProductModel } from '../src/models/product';
+import { seed } from '../src/features/admin/seed';
 
 async function main() {
-  await connectDb();
-  if ((await ProductModel.countDocuments()) > 0) {
-    console.log('Products already exist. Nothing was changed.');
-    return;
-  }
-  await CategoryModel.insertMany(sampleCatalog.categories.map(({ id, ...rest }) => ({ _id: id, ...rest })));
-  await ProductModel.insertMany(sampleCatalog.products.map(({ id, ...rest }) => ({ _id: id, ...rest })));
-  console.log(`Added ${sampleCatalog.products.length} products.`);
+  const done = await seed();
+  console.log(done.length > 0 ? `Added ${done.join(', ')}.` : 'Everything already exists. Nothing was changed.');
 }
 
 main().finally(() => mongoose.disconnect());

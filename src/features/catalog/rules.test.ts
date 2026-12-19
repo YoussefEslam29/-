@@ -53,11 +53,11 @@ describe('visibleCatalog', () => {
     expect(visibleCatalog({ categories, products }).products.map((p) => p.id)).toEqual(['a']);
   });
 
-  it('keeps the other dishes, with their categories in order', () => {
-    const products = [product({ id: 'a', categoryId: 'late' }), product({ id: 'b', categoryId: 'early' })];
+  it('keeps the other dishes, grouped by category in the order of the categories', () => {
+    const products = [product({ id: 'a', categoryId: 'late' }), product({ id: 'b', categoryId: 'early' }), product({ id: 'c', categoryId: 'late' })];
     const result = visibleCatalog({ categories, products });
     expect(result.categories.map((c) => c.id)).toEqual(['early', 'late']);
-    expect(result.products.map((p) => p.id)).toEqual(['a', 'b']);
+    expect(result.products.map((p) => p.id)).toEqual(['b', 'a', 'c']);
   });
 });
 

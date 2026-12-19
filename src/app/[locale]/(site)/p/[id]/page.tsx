@@ -11,8 +11,13 @@ import { VariantList } from '@/features/catalog/components/variant-list';
 import { getCatalog } from '@/features/catalog/queries';
 import { text } from '@/features/catalog/rules';
 import type { Locale } from '@/features/catalog/types';
+import { getSettings } from '@/features/settings/queries';
+import { shareUrl } from '@/lib/cloudinary';
 import { whatsappUrl } from '@/lib/site';
 import { cn } from '@/lib/utils';
+
+// The first visitor after a change waits for the new page. Without this they get the menu as it was at the last build.
+export const ensureStatic = 'navigation';
 
 type Props = PageProps<'/[locale]/p/[id]'>;
 
@@ -32,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!product) return {};
   const locale = (await getLocale()) as Locale;
   const name = text(product.name, locale);
-  return { title: name, openGraph: { type: 'website', title: name, images: [product.images[0] ?? '/share.png'] } };
+  return { title: name, openGraph: { type: 'website', title: name, images: [shareUrl(product.images[0] ?? '/share.png')] } };
 }
 
 export default function ProductPage({ params }: Props) {
@@ -48,6 +53,7 @@ async function ProductContent({ params }: Pick<Props, 'params'>) {
   if (!product) notFound();
   const locale = (await getLocale()) as Locale;
   const t = await getTranslations('Product');
+  const { whatsapp } = await getSettings();
   const name = text(product.name, locale);
 
   return (
@@ -58,7 +64,7 @@ async function ProductContent({ params }: Pick<Props, 'params'>) {
       <ProductTag product={product} />
       <VariantList variants={product.variants} />
       <div className="flex flex-wrap gap-2">
-        <a href={whatsappUrl(t('askMessage', { name }))} className={cn(buttonVariants(), 'min-h-11 flex-1')}>
+        <a href={whatsappUrl(whatsapp, t('askMessage', { name }))} className={cn(buttonVariants(), 'min-h-11 flex-1')}>
           {t('ask')}
         </a>
         <ShareButton title={name} />

@@ -45,6 +45,7 @@ next-env.d.ts
 # tests and personal settings
 /test-results/
 /playwright-report/
+/e2e/.auth/
 /.claude/settings.local.json
 
 storybook-static/

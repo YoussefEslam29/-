@@ -8,22 +8,26 @@ import { getCatalog } from '@/features/catalog/queries';
 import { priceSummary, text } from '@/features/catalog/rules';
 import { getToday } from '@/features/catalog/today';
 import type { Locale, Product } from '@/features/catalog/types';
-import { loadDeals } from '@/features/deals/source';
+import { getDeals } from '@/features/deals/source';
 import { HomeSearch } from '@/features/home/components/home-search';
 import { KitchenSection } from '@/features/home/components/kitchen-section';
 import { Slider, type Slide } from '@/features/home/components/slider';
 import { Welcome } from '@/features/home/components/welcome';
 import { homeSlides } from '@/features/home/slides';
+import { getSettings } from '@/features/settings/queries';
 import { formatPrice } from '@/lib/money';
 import { whatsappUrl } from '@/lib/site';
 import { cn } from '@/lib/utils';
+
+// The first visitor after a change waits for the new page. Without this they get the menu as it was at the last build.
+export const ensureStatic = 'navigation';
 
 export default async function HomePage() {
   const locale = (await getLocale()) as Locale;
   const t = await getTranslations('Home');
   const product = await getTranslations('Product');
   const deal = await getTranslations('Deals');
-  const [catalog, day] = await Promise.all([getCatalog(), getToday()]);
+  const [catalog, allDeals, settings, day] = await Promise.all([getCatalog(), getDeals(), getSettings(), getToday()]);
 
   const priceOf = (item: Product): string => {
     const summary = priceSummary(item);
@@ -32,7 +36,7 @@ export default async function HomePage() {
     return summary.kind === 'from' ? product('from', { price }) : price;
   };
 
-  const { deals, dishes } = homeSlides(loadDeals(), catalog.products, day);
+  const { deals, dishes } = homeSlides(allDeals, catalog.products, day);
   const slides: Slide[] = [
     ...deals.map((item) => ({
       id: `deal-${item.id}`, href: `/deals/${item.id}`, image: item.image, deal: true,
@@ -47,7 +51,7 @@ export default async function HomePage() {
 
   return (
     <div className="col-span-full! -mt-4">
-      <Welcome />
+      <Welcome tagline={settings.tagline && text(settings.tagline, locale)} />
       {catalog.products.length > 0 && (
         <div className="px-4">
           <HomeSearch catalog={catalog} day={day} ideas={ideas} />
@@ -69,7 +73,7 @@ export default async function HomePage() {
           <div className="p-5">
             <h2 className="font-heading text-2xl font-bold">{t('customTitle')}</h2>
             <p className="mb-3 text-muted-foreground">{t('customText')}</p>
-            <a href={whatsappUrl(t('customMessage'))} className={cn(buttonVariants(), 'min-h-11 px-6')}>
+            <a href={whatsappUrl(settings.whatsapp, t('customMessage'))} className={cn(buttonVariants(), 'min-h-11 px-6')}>
               {t('customButton')}
             </a>
           </div>

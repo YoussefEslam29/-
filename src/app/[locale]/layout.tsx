@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import { ThemeProvider } from '@/components/theme-provider';
 import { DirectionProvider } from '@/components/ui/direction';
 import { routing } from '@/i18n/routing';
@@ -24,6 +24,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function LocaleLayout({ children }: LayoutProps<'/[locale]'>) {
   const locale = await getLocale();
+  // The dashboard has its own provider, so its words are not sent to every client.
+  const messages = Object.fromEntries(Object.entries(await getMessages()).filter(([part]) => part !== 'Admin'));
   const direction = locale === 'ar' ? 'rtl' : 'ltr';
 
   return (
@@ -31,7 +33,7 @@ export default async function LocaleLayout({ children }: LayoutProps<'/[locale]'
       <body className="bg-background font-sans text-foreground antialiased">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <DirectionProvider direction={direction}>
-            <NextIntlClientProvider>{children}</NextIntlClientProvider>
+            <NextIntlClientProvider messages={messages}>{children}</NextIntlClientProvider>
           </DirectionProvider>
         </ThemeProvider>
       </body>

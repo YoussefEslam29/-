@@ -24,8 +24,12 @@ export function visibleCategories(categories: Category[], products: Product[]): 
 export function visibleCatalog({ categories, products }: Catalog): Catalog {
   const visible = visibleProducts(products);
   const shown = visibleCategories(categories, visible);
-  const ids = new Set(shown.map((category) => category.id));
-  return { categories: shown, products: visible.filter((product) => ids.has(product.categoryId)) };
+  return { categories: shown, products: groupedByCategory(visible, shown) };
+}
+
+/** In the order of the categories. A dish whose category is not in the list is left out. */
+export function groupedByCategory(products: Product[], categories: Category[]): Product[] {
+  return categories.flatMap(({ id }) => products.filter((product) => product.categoryId === id));
 }
 
 export function priceSummary(product: Product): PriceSummary {

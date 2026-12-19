@@ -9,7 +9,7 @@ import { HeaderLinks, HeaderLinksView } from './header-links';
 import { LanguageButton } from './language-button';
 import { ThemeButton } from './theme-button';
 
-export function Header() {
+export function Header({ whatsapp }: { whatsapp: string }) {
   const t = useTranslations('Meta');
   const nav = useTranslations('Nav');
 
@@ -21,7 +21,7 @@ export function Header() {
           <HeaderLinks />
         </Suspense>
         <div className="flex items-center justify-end gap-2">
-          <a href={whatsappUrl()} className={cn(buttonVariants(), 'hidden min-h-11 px-4 md:inline-flex')}>
+          <a href={whatsappUrl(whatsapp)} className={cn(buttonVariants(), 'hidden min-h-11 px-4 md:inline-flex')}>
             <MessageCircle aria-hidden="true" />{nav('whatsapp')}
           </a>
           <Suspense fallback={<span className="size-11" />}>

@@ -23,6 +23,10 @@ export type Product = {
   noticeDays: number;
   soldOut: boolean;
   hidden: boolean;
+  /** The day she cooked it, as 2026-12-31. It is "today's dish" on that day only. */
+  todayOn?: string;
+  /** One short mp4 on Cloudinary, shown on the dish page. */
+  video?: string;
 };
 
 export type Catalog = { categories: Category[]; products: Product[] };

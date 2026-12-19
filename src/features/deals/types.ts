@@ -12,8 +12,11 @@ export type Deal = {
   image?: string;
   /** Her own poster, shown when the deal is opened. */
   poster?: string;
+  /** The first day it can be ordered. Without one it starts at once. */
+  firstDay?: string;
   /** The last day it can be ordered, Cairo time, as 2026-12-31. */
   lastDay?: string;
+  hidden?: boolean;
 };
 
 export type ReadyDeal = Deal & Required<Pick<Deal, 'contents' | 'image' | 'lastDay'>>;

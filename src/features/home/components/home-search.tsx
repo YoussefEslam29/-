@@ -4,13 +4,13 @@ import { MessageCircle, Search, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useAnimate } from 'motion/react-mini';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useWhatsapp } from '@/components/site/whatsapp-context';
 import { buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ProductRow } from '@/features/catalog/components/product-row';
 import { text } from '@/features/catalog/rules';
 import { suggest, words } from '@/features/catalog/suggest';
 import type { Catalog, Locale } from '@/features/catalog/types';
-import { whatsappUrl } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import { searchState } from './search-state';
 
@@ -93,6 +93,7 @@ export function HomeSearch({ catalog, day, ideas }: Props) {
 function Results({ catalog, day, ideas, query, onIdea }: Props & { query: string; onIdea: (idea: string) => void }) {
   const t = useTranslations('Search');
   const locale = useLocale() as Locale;
+  const whatsapp = useWhatsapp();
   const typed = query.trim();
 
   if (words(typed).length === 0) {
@@ -122,7 +123,7 @@ function Results({ catalog, day, ideas, query, onIdea }: Props & { query: string
             className="animate-in fade-in slide-in-from-bottom-2 duration-300 motion-reduce:animate-none" />
         ))}
       </ul>
-      <a href={whatsappUrl(t('askMessage', { query: typed }))} className={cn(buttonVariants({ variant: 'outline' }), 'mt-4 min-h-11 w-full')}>
+      <a href={whatsapp(t('askMessage', { query: typed }))} className={cn(buttonVariants({ variant: 'outline' }), 'mt-4 min-h-11 w-full')}>
         <MessageCircle aria-hidden="true" />{t('ask')}
       </a>
     </div>

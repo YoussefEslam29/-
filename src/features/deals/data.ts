@@ -1,6 +1,7 @@
 import type { Deal } from './types';
 
-// From her posters. A deal shows only when it has `contents`, `image` and `lastDay`.
+// From her posters. `npm run seed` copies these to MongoDB, and from then on they are edited in the dashboard.
+// A deal shows only when it has `contents`, `image` and `lastDay`.
 // What each one is waiting for is written above it. Do not guess the answers: ask her.
 export const deals: Deal[] = [
   // Waiting for: how heavy one bag is (goes in `contents`), the last day, and a yes that the photo shows قلقاس, or a photo of the five bags.

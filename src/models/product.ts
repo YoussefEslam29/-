@@ -21,6 +21,8 @@ const productSchema = new Schema(
     noticeDays: { type: Number, default: 0 },
     soldOut: { type: Boolean, default: false },
     hidden: { type: Boolean, default: false },
+    todayOn: String,
+    video: String,
   },
   { timestamps: true },
 );

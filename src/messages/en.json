@@ -1,6 +1,17 @@
 {
-  "Meta": { "title": "Sonaa El Saada", "description": "Home meals, chocolate and sweets in Alexandria. Order on WhatsApp." },
-  "Nav": { "label": "Main menu", "home": "Home", "menu": "Menu", "about": "About", "whatsapp": "WhatsApp", "language": "العربية", "theme": "Switch light or dark" },
+  "Meta": {
+    "title": "Sonaa El Saada",
+    "description": "Home meals, chocolate and sweets in Alexandria. Order on WhatsApp."
+  },
+  "Nav": {
+    "label": "Main menu",
+    "home": "Home",
+    "menu": "Menu",
+    "about": "About",
+    "whatsapp": "WhatsApp",
+    "language": "العربية",
+    "theme": "Switch light or dark"
+  },
   "Home": {
     "slogan": "Making the taste, and making the moment",
     "tagline": "Sweets, chocolate and home cooking",
@@ -13,11 +24,16 @@
     "customMessage": "Hello Sonaa El Saada, I would like to order something special",
     "seeAll": "See all"
   },
-  "Menu": { "title": "Menu", "all": "All", "search": "Search for a dish or a sweet", "empty": "Nothing by that name. Try another word." },
+  "Menu": {
+    "title": "Menu",
+    "all": "All",
+    "search": "Search for a dish or a sweet",
+    "empty": "Nothing by that name. Try another word."
+  },
   "Product": {
     "priceOnWhatsapp": "Price on WhatsApp",
     "from": "From {price}",
-    "soldOut": "Sold out today",
+    "soldOut": "Sold out",
     "notice": "Order {days, plural, one {# day} other {# days}} ahead",
     "sizes": "Sizes",
     "share": "Share",
@@ -29,7 +45,7 @@
     "title": "About the kitchen",
     "story": "Home cooking and handmade chocolate from our kitchen in Alexandria.",
     "delivery": "We deliver in Alexandria. The delivery fee is agreed on WhatsApp.",
-    "payment": "Payment: cash on delivery or InstaPay.",
+    "payment": "Payment: {how, select, cash {cash on delivery} instapay {InstaPay} other {cash on delivery or InstaPay}}.",
     "call": "Call us",
     "facebook": "Our Facebook page",
     "privacy": "This site does not store any information about you."
@@ -42,7 +58,9 @@
     "notFoundText": "The product may have been removed, or the link is wrong.",
     "backHome": "Back to home"
   },
-  "Photo": { "soon": "Photo coming soon" },
+  "Photo": {
+    "soon": "Photo coming soon"
+  },
   "Search": {
     "label": "Search for a dish or a sweet",
     "try": "Try searching for",
@@ -67,6 +85,228 @@
     "poster": "Deal poster",
     "ended": "This deal has ended"
   },
-  "Group": { "title": "Join our WhatsApp group", "text": "Get new deals and new dishes", "button": "Join the group", "note": "Group members can see your number" },
-  "Splash": { "name": "صُنّاع السعادة", "slogan": "Making the taste, and making the moment", "slow": "Slow connection, one moment", "loading": "Loading" }
+  "Group": {
+    "title": "Join our WhatsApp group",
+    "text": "Get new deals and new dishes",
+    "button": "Join the group",
+    "note": "Group members can see your number"
+  },
+  "Splash": {
+    "name": "صُنّاع السعادة",
+    "slogan": "Making the taste, and making the moment",
+    "slow": "Slow connection, one moment",
+    "loading": "Loading"
+  },
+  "Admin": {
+    "title": "Dashboard",
+    "site": "See the site",
+    "back": "Back",
+    "signOut": "Sign out",
+    "hello": "Hello {name}",
+    "setup": {
+      "title": "The dashboard still needs setting up",
+      "text": "These values are missing in the site settings:",
+      "sample": "Remove CATALOG_SOURCE so the site reads from the database."
+    },
+    "signIn": {
+      "title": "Kitchen sign-in",
+      "phone": "Phone number",
+      "password": "Password",
+      "show": "Show the password",
+      "button": "Sign in",
+      "wrong": "The number or the password is wrong.",
+      "tooMany": "Too many tries. Wait five minutes and try again.",
+      "failed": "We could not connect. Try again."
+    },
+    "tabs": {
+      "label": "Dashboard sections",
+      "home": "Home",
+      "products": "Products",
+      "categories": "Categories",
+      "offers": "Offers",
+      "reviews": "Reviews",
+      "settings": "Settings"
+    },
+    "switches": {
+      "soldOut": "Sold out",
+      "soldOutText": "Mark what has run out",
+      "today": "Cooked today",
+      "todayText": "Pick what you cooked today",
+      "away": "Holiday",
+      "awayText": "Pause orders for some days",
+      "awayOn": "Orders are paused until {date}",
+      "more": "More",
+      "moreText": "Add a product or a category"
+    },
+    "soldOutPage": {
+      "text": "Tap a dish when it runs out, and tap it again when it is back.",
+      "on": "Sold out",
+      "off": "Available"
+    },
+    "todayPage": {
+      "text": "Tap the dishes you have today. They clear by themselves at midnight.",
+      "on": "Today",
+      "off": "Not today"
+    },
+    "awayPage": {
+      "text": "The site stays open, but nobody can order until the day you are back.",
+      "until": "Which day are you back?",
+      "start": "Pause orders",
+      "stop": "Open orders now",
+      "on": "Orders are paused. They open again by themselves on {date}."
+    },
+    "products": {
+      "add": "Add a product",
+      "search": "Search for a product",
+      "none": "No products here.",
+      "noPrice": "No price yet",
+      "hidden": "Hidden",
+      "hide": "Hide {name}",
+      "show": "Show {name}",
+      "edit": "Edit {name}"
+    },
+    "product": {
+      "new": "New product",
+      "edit": "Edit product",
+      "name": "Product name (Arabic)",
+      "category": "Category",
+      "chooseCategory": "Choose a category",
+      "photos": "Photos",
+      "sizes": "Sizes and prices",
+      "size": "Size (Arabic)",
+      "sizeHint": "كيلو، طبق لفردين…",
+      "price": "Price in pounds",
+      "priceHint": "Leave the price empty if it is given on WhatsApp.",
+      "sizeEn": "Size in English (optional)",
+      "addSize": "Another size",
+      "removeSize": "Remove this size",
+      "description": "Short description (optional)",
+      "notice": "Days of notice needed",
+      "more": "Optional details",
+      "nameEn": "English name",
+      "descriptionEn": "English description",
+      "video": "Video link from Cloudinary (mp4)",
+      "videoHint": "10 to 20 seconds, 720p.",
+      "hidden": "Hidden from clients",
+      "seeIt": "See it on the site",
+      "another": "Add another product"
+    },
+    "photos": {
+      "choose": "Take or choose a photo",
+      "more": "Another photo",
+      "uploading": "Uploading…",
+      "failed": "The photo did not upload. What you typed is still here, try again.",
+      "remove": "Remove photo {number}",
+      "alt": "Photo {number}"
+    },
+    "categories": {
+      "add": "Add a category",
+      "up": "Move {name} up",
+      "down": "Move {name} down",
+      "empty": "No products yet, so clients do not see it.",
+      "count": "{count, plural, =0 {No products} one {# product} other {# products}}"
+    },
+    "category": {
+      "new": "New category",
+      "edit": "Edit category",
+      "name": "Category name (Arabic)",
+      "photo": "Category picture",
+      "another": "Add another category"
+    },
+    "offers": {
+      "add": "Add an offer",
+      "none": "No offers yet.",
+      "state": {
+        "running": "Running",
+        "soon": "Not started",
+        "ended": "Ended",
+        "waiting": "Details missing",
+        "hidden": "Hidden"
+      }
+    },
+    "offer": {
+      "new": "New offer",
+      "edit": "Edit offer",
+      "name": "Offer name (Arabic)",
+      "price": "Offer price in pounds",
+      "oldPrice": "Price before (optional)",
+      "oldPriceHint": "Only if it was really sold at this price.",
+      "contents": "What is in it? (Arabic)",
+      "contentsHint": "Give the weight or the count, so the client knows what they get.",
+      "image": "A photo without writing on it",
+      "poster": "Poster (optional)",
+      "firstDay": "First day (optional)",
+      "lastDay": "Last day",
+      "waitingHint": "The offer shows once it has a photo, its details and a last day.",
+      "nameEn": "English name",
+      "contentsEn": "Details in English",
+      "hidden": "Hidden"
+    },
+    "reviews": {
+      "add": "Add a review",
+      "none": "No reviews yet.",
+      "published": "Published",
+      "draft": "Not published"
+    },
+    "review": {
+      "new": "New review",
+      "edit": "Edit review",
+      "name": "First name",
+      "text": "What did they say?",
+      "image": "Or a picture of the chat",
+      "imageHint": "Crop the phone number out of the picture before you upload it.",
+      "agreed": "The client agreed to publish it",
+      "published": "Publish it on the site"
+    },
+    "settings": {
+      "whatsapp": "WhatsApp number",
+      "whatsappHint": "Every order goes to this number.",
+      "group": "WhatsApp group link",
+      "groupHint": "Leave it empty to hide the card.",
+      "pay": "Ways to pay",
+      "cash": "Cash on delivery",
+      "instapay": "InstaPay",
+      "texts": "Words on the site",
+      "textsHint": "Leave a box empty to use the original words.",
+      "tagline": "The line under the slogan",
+      "story": "About the kitchen",
+      "delivery": "Delivery",
+      "en": "in English",
+      "ar": "in Arabic"
+    },
+    "save": "Save",
+    "saving": "Saving…",
+    "delete": "Delete",
+    "sure": "Are you sure? This cannot be undone.",
+    "yesDelete": "Yes, delete",
+    "no": "No",
+    "notices": {
+      "saved": "Saved",
+      "added": "Added",
+      "deleted": "Deleted",
+      "failed": "Something went wrong and nothing was saved. Try again.",
+      "signIn": "Please sign in again.",
+      "notAllowed": "This account cannot do that.",
+      "checkForm": "One of the boxes needs fixing.",
+      "gone": "This was already deleted.",
+      "categoryInUse": "This category has products. Move or delete them first.",
+      "photosNotReady": "Photo upload is not set up: the Cloudinary keys are missing."
+    },
+    "fields": {
+      "needed": "Please fill this in",
+      "sizeNeeded": "Which size is this price for?",
+      "badPrice": "Type the price as a number, like 140",
+      "badVideo": "It must be an mp4 link from our Cloudinary account",
+      "badPhoto": "This photo is not from our account",
+      "badDay": "This date does not work",
+      "badPhone": "This number does not look right",
+      "badGroup": "The link must start with https://chat.whatsapp.com/",
+      "oldPriceLower": "It must be higher than the offer price",
+      "lastBeforeFirst": "The last day is before the first",
+      "agreeFirst": "The client must agree before it is published",
+      "payNeeded": "Leave at least one way to pay",
+      "wrong": "This value does not work"
+    },
+    "toList": "Back to the list"
+  }
 }

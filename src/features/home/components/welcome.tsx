@@ -2,7 +2,7 @@ import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 
 /** Dark chocolate in both themes, so the gold name always reads well. The search bar sits over its lower edge. */
-export function Welcome() {
+export function Welcome({ tagline }: { tagline?: string }) {
   const t = useTranslations('Home');
   const meta = useTranslations('Meta');
 
@@ -14,7 +14,7 @@ export function Welcome() {
       <div className="relative">
         <p className="gold-shine pt-1 pb-3 md:pb-4 font-heading text-5xl leading-normal font-bold md:text-6xl md:leading-normal">{meta('title')}</p>
         <h1 className="font-heading text-xl font-bold">{t('slogan')}</h1>
-        <p className="text-sm text-[#cdbba8]">{t('tagline')}</p>
+        <p className="text-sm text-[#cdbba8]">{tagline ?? t('tagline')}</p>
       </div>
     </div>
   );

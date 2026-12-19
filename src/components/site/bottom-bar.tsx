@@ -3,8 +3,8 @@
 import { House, MessageCircle, UtensilsCrossed, type LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
-import { whatsappUrl } from '@/lib/site';
 import { currentMark } from './nav';
+import { useWhatsapp } from './whatsapp-context';
 
 const item = 'group flex min-h-16 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground aria-[current]:font-bold aria-[current]:text-primary';
 
@@ -19,6 +19,7 @@ function ItemIcon({ icon: Icon }: { icon: LucideIcon }) {
 export function BottomBar() {
   const t = useTranslations('Nav');
   const pathname = usePathname();
+  const whatsapp = useWhatsapp();
 
   return (
     <nav aria-label={t('label')}
@@ -29,7 +30,7 @@ export function BottomBar() {
       <Link href="/menu" className={item} aria-current={currentMark('/menu', pathname)}>
         <ItemIcon icon={UtensilsCrossed} />{t('menu')}
       </Link>
-      <a href={whatsappUrl()} className={item}>
+      <a href={whatsapp()} className={item}>
         <ItemIcon icon={MessageCircle} />{t('whatsapp')}
       </a>
     </nav>

@@ -1,40 +1,47 @@
 import type { Metadata } from 'next';
-import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
-import Image from 'next/image';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { Photo } from '@/components/site/photo';
+import { PhotoImage } from '@/components/site/photo-image';
 import { buttonVariants } from '@/components/ui/button';
 import { ListSkeleton } from '@/features/catalog/components/list-skeleton';
 import { text } from '@/features/catalog/rules';
 import { getToday } from '@/features/catalog/today';
 import type { Locale } from '@/features/catalog/types';
 import { isReady, isRunning } from '@/features/deals/rules';
-import { loadDeals } from '@/features/deals/source';
+import type { ReadyDeal } from '@/features/deals/types';
+import { getDeals } from '@/features/deals/source';
+import { getSettings } from '@/features/settings/queries';
 import { Link } from '@/i18n/navigation';
+import { shareUrl } from '@/lib/cloudinary';
+import { dayLabel } from '@/lib/days';
 import { formatPrice } from '@/lib/money';
 import { whatsappUrl } from '@/lib/site';
 import { cn } from '@/lib/utils';
 
+// The first visitor after a change waits for the new page. Without this they get the menu as it was at the last build.
+export const ensureStatic = 'navigation';
+
 type Props = PageProps<'/[locale]/deals/[id]'>;
 
-const readyDeals = () => loadDeals().filter(isReady);
+const readyDeals = async () => (await getDeals()).filter((deal) => isReady(deal) && !deal.hidden) as ReadyDeal[];
 
-export function generateStaticParams() {
-  const deals = readyDeals();
+export async function generateStaticParams() {
+  const deals = await readyDeals();
   return deals.length ? deals.map(({ id }) => ({ id })) : [{ id: '_' }];
 }
 
 async function findDeal(params: Props['params']) {
   const { id } = await params;
-  return readyDeals().find((deal) => deal.id === id);
+  return (await readyDeals()).find((deal) => deal.id === id);
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const deal = await findDeal(params);
   if (!deal) return {};
   const name = text(deal.name, (await getLocale()) as Locale);
-  return { title: name, openGraph: { type: 'website', title: name, images: [deal.image] } };
+  return { title: name, openGraph: { type: 'website', title: name, images: [shareUrl(deal.image)] } };
 }
 
 export default function DealPage({ params }: Props) {
@@ -51,11 +58,9 @@ async function DealContent({ params }: Pick<Props, 'params'>) {
   const locale = (await getLocale()) as Locale;
   const t = await getTranslations('Deals');
   const home = await getTranslations('Home');
-  const format = await getFormatter();
+  const { whatsapp } = await getSettings();
   const name = text(deal.name, locale);
   const running = isRunning(deal, await getToday());
-  const [, month, dayOfMonth] = deal.lastDay.split('-').map(Number);
-  const weekday = format.dateTime(new Date(`${deal.lastDay}T12:00:00Z`), { weekday: 'long' });
 
   return (
     <article className="space-y-4">
@@ -72,8 +77,8 @@ async function DealContent({ params }: Pick<Props, 'params'>) {
               <s className="ms-3 text-base font-normal text-muted-foreground">{t('was', { price: formatPrice(deal.oldPricePiastres, locale) })}</s>
             )}
           </p>
-          <p className="font-medium text-offer">{t('until', { date: `${weekday} ${dayOfMonth}/${month}` })}</p>
-          <a href={whatsappUrl(t('orderMessage', { name }))} className={cn(buttonVariants(), 'min-h-12 w-full text-base')}>{t('order')}</a>
+          <p className="font-medium text-offer">{t('until', { date: dayLabel(deal.lastDay, locale) })}</p>
+          <a href={whatsappUrl(whatsapp, t('orderMessage', { name }))} className={cn(buttonVariants(), 'min-h-12 w-full text-base')}>{t('order')}</a>
         </>
       ) : (
         <>
@@ -82,7 +87,7 @@ async function DealContent({ params }: Pick<Props, 'params'>) {
         </>
       )}
       {deal.poster && (
-        <Image src={deal.poster} alt={t('poster')} width={1200} height={1250} sizes="(max-width: 768px) 100vw, 736px" className="h-auto w-full rounded-3xl" />
+        <PhotoImage src={deal.poster} alt={t('poster')} width={1200} height={1250} sizes="(max-width: 768px) 100vw, 736px" className="h-auto w-full rounded-3xl" />
       )}
     </article>
   );
