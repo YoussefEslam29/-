@@ -1,5 +1,6 @@
 // Puts the photos from photos.ts on the dishes and categories in MongoDB. Safe to run again.
-// A dish that already has photos keeps them. A category picture is replaced.
+// A dish that already has a photo keeps it, so to change a wrong photo, edit `images` in MongoDB, not photos.ts.
+// A category picture is always replaced.
 //   npm run add-photos
 import mongoose from 'mongoose';
 import { categoryPhotos, productPhotos } from '../src/features/catalog/photos';

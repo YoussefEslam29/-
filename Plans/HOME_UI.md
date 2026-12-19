@@ -1,6 +1,6 @@
 # صُنّاع السعادة — Home Page Plan
 
-**Status:** design agreed with you on 18 December 2026, not built yet
+**Status:** design agreed with you on 18 December 2026. Built on the branch home-ui on 19 December 2026 ([home-ui-build.md](home-ui-build.md) has the steps).
 **What this file is:** the new home page from the user's side: what is on it, how it behaves, how it looks and moves. No technical steps. Those come in a build plan after you approve this one.
 **Goes with:** [idea.md](idea.md) (the whole site) and [design/DESIGN.md](design/DESIGN.md) (colours and fonts). Where they disagree about the home page, this file wins. Section 13 lists the differences.
 

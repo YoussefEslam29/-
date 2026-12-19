@@ -65,8 +65,8 @@ The `[locale]` folder holds the root layout (`src/app/[locale]/layout.tsx`), whi
 `Plans/HOME_UI.md` says what it does, `Plans/home-ui-build.md` how it was built.
 
 - `getToday()` (`features/catalog/today.ts`) is the date in Cairo, cached for minutes. Any page that uses it refreshes itself, up to an hour late. `dailyPicks()` uses the date as a seed, so everyone sees the same dishes that day.
-- Deals are in `features/deals/data.ts` by hand. One without `contents`, `image` and `lastDay` does not show. `DEALS_SOURCE=test` swaps in test deals, for Playwright only.
-- Photos: `features/catalog/photos.ts` says which photo belongs to which dish. It feeds the sample menu, and `npm run add-photos` copies it to MongoDB, so run that after changing it.
+- Deals are in `features/deals/data.ts` by hand. One without `contents`, `image` and `lastDay` does not show. `DEALS_SOURCE=test` swaps in test deals, for Playwright only. After `npm run test:e2e` the local build still has the test deal in it, so build again before `npm run start`.
+- Photos: `features/catalog/photos.ts` says which photo belongs to which dish. It feeds the sample menu, and `npm run add-photos` copies it to MongoDB, but only to dishes that have no photo yet. To change or remove a photo after that, edit `images` in MongoDB. Category pictures are replaced on every run. Deploy the photo files first; the site shows the new photos within about an hour.
 - The open search is part of the address (`/?search`), through `search-state.ts`.
 - The photo that grows into a dish page needs `prefetch` on the card, and `::view-transition { left: 0 }` in `globals.css` for Arabic.
 - A slider with 2 to 6 slides repeats them (`repeated()` in `features/home/row.ts`), so no photo is seen jumping from one side to the other.

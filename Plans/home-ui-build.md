@@ -2997,7 +2997,7 @@ with
 
 - `getToday()` (`features/catalog/today.ts`) is the date in Cairo, cached for minutes. Any page that uses it refreshes itself, up to an hour late. `dailyPicks()` uses the date as a seed, so everyone sees the same dishes that day.
 - Deals are in `features/deals/data.ts` by hand. One without `contents`, `image` and `lastDay` does not show. `DEALS_SOURCE=test` swaps in test deals, for Playwright only.
-- Photos: `features/catalog/photos.ts` says which photo belongs to which dish. It feeds the sample menu, and `npm run add-photos` copies it to MongoDB, so run that after changing it.
+- Photos: `features/catalog/photos.ts` says which photo belongs to which dish. It feeds the sample menu, and `npm run add-photos` copies it to MongoDB, but only to dishes that have no photo yet. To change or remove a photo after that, edit `images` in MongoDB. Category pictures are replaced on every run. Deploy the photo files first; the site shows the new photos within about an hour.
 - The open search is part of the address (`/?search`), through `search-state.ts`.
 - The photo that grows into a dish page needs `prefetch` on the card, and `::view-transition { left: 0 }` in `globals.css` for Arabic.
 
