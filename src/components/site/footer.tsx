@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { site, whatsappUrl } from '@/lib/site';
+import { GroupCard } from './group-card';
 
 const link = 'flex min-h-11 min-w-11 items-center underline-offset-4 hover:underline';
 
@@ -17,6 +18,7 @@ export function Footer() {
         <a href={site.phoneHref} className={link}><bdi dir="ltr">{site.phoneDisplay}</bdi></a>
         <a href={site.facebook} className={link}>{t('facebook')}</a>
       </div>
+      <GroupCard />
     </footer>
   );
 }

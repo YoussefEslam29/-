@@ -67,5 +67,6 @@
     "poster": "Deal poster",
     "ended": "This deal has ended"
   },
+  "Group": { "title": "Join our WhatsApp group", "text": "Get new deals and new dishes", "button": "Join the group", "note": "Group members can see your number" },
   "Splash": { "name": "صُنّاع السعادة", "slogan": "Making the taste, and making the moment", "slow": "Slow connection, one moment", "loading": "Loading" }
 }

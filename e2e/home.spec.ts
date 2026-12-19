@@ -290,3 +290,10 @@ for (const path of ['/', '/en']) {
     expect(picture.length).toBeGreaterThan(20_000);
   });
 }
+
+test('the group invite is the last thing on the page', async ({ page }) => {
+  await page.goto('/');
+  const links = page.getByRole('contentinfo').getByRole('link');
+  await expect(links.last()).toHaveText('ادخل الجروب');
+  await expect(links.last()).toHaveAttribute('href', /^https:\/\/chat\.whatsapp\.com\//);
+});
