@@ -14,6 +14,7 @@ That file comes from Next.js and points to its own docs in `node_modules/next/di
 |---|---|
 | `Plans/technical.md` | Tools, folders, data, sign-in, safety |
 | `Plans/idea.md` | What the site does, and the wording |
+| `Plans/HOME_UI.md` | The home page. It wins over the other plans there |
 | `Plans/design/DESIGN.md` | Colours, fonts, shapes, motion |
 | `Plans/phase-*.md` | The steps for the current phase. `phase-0-content.md` holds the accounts, the price sheet and how to prepare photos |
 

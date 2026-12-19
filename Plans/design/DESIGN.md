@@ -90,6 +90,8 @@ Gently rounded, like a molded chocolate: 14px cards, 22px bottom sheets, round a
 
 ## Motion & Micro-interaction
 
+The home page is livelier than the rest. [HOME_UI.md](../HOME_UI.md), section 7, wins there.
+
 Quiet. Items fade up once. An added product flies to the cart. Sheets slide from the bottom. All of it turns off when the phone asks for reduced motion.
 
 ## Voice & Content Strategy
