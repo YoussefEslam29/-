@@ -117,7 +117,7 @@ Step 2 needs a short list of "other names" for her dishes. I will draft it and y
 - Every 4 seconds or so the photos move one step **to the right**, and the next one grows into the middle. It loops.
 - In English the whole page is mirrored, so it moves the other way.
 - It stops when someone touches it, and they can swipe it by hand. It carries on a few seconds after they let go.
-- There is a small pause button. Moving pictures bother some people, and they need a way to stop them.
+- No pause button (removed 2026-12-25, the owner's choice). It stops under the mouse and while a finger is on it, and it does not move by itself for people who turn movement off on their phone or computer.
 
 **Tapping the middle photo** opens the deal: what is in it, until when, her full poster, and the button «اطلب العرض», which opens WhatsApp with the deal written out. Tapping a side photo brings it to the middle.
 
@@ -195,7 +195,7 @@ Under it, **the very last thing on the page** is the group card:
 | U2 | spell a dish my own way | I still find it | «بشامل» finds بشاميل |
 | U3 | get other ideas when my dish isn't there | I don't leave hungry | There are always similar dishes and a button to ask her |
 | U4 | see today's deals right away | I don't miss a good price | Deals are visible with little or no scrolling |
-| U5 | swipe the deals or stop them | I can look properly | Touching stops them, and there is a pause button |
+| U5 | swipe the deals or stop them | I can look properly | Touching stops them for a few seconds |
 | U6 | know exactly what a deal includes | there are no surprises | Each deal shows its contents, weight or count, and last day |
 | U7 | see a few dishes from every category | I learn what she makes | Every category with dishes shows up to 4 |
 | U8 | see what other people order | I choose faster | The top 4 follow real orders once there are enough |
@@ -256,7 +256,6 @@ Colours and fonts don't change: cocoa, chocolate, gold, cream and rose, with Are
 | Old price | بدل 350 | was 350 |
 | Last day | لحد الخميس 24/12 | Until Thursday 24/12 |
 | Deal button | اطلب العرض | Order this deal |
-| Pause and play | وقّف الحركة / شغّل الحركة | Pause / Play |
 | See a category | شوف الكل | See all |
 | No photo yet | الصورة جاية | Photo coming soon |
 | Group title | انضم لجروب صُنّاع السعادة | Join our WhatsApp group |

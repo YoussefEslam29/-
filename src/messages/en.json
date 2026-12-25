@@ -145,8 +145,6 @@
     "until": "Until {date}",
     "order": "Order this deal",
     "orderMessage": "Hello Sonaa El Saada, I would like this deal: {name}",
-    "pause": "Pause",
-    "play": "Play",
     "poster": "Deal poster",
     "ended": "This deal has ended",
     "popular": "Most ordered"

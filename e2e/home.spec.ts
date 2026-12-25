@@ -190,12 +190,13 @@ test.describe('slider', () => {
     });
   }
 
-  test('stops with the button', async ({ page }) => {
+  test('has no pause button, and stops under the mouse', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'وقّف الحركة' }).click();
+    await expect(middle(page)).toContainText('عرض التجربة');
+    await expect(slider(page).getByRole('button')).toHaveCount(0);
+    await middle(page).hover();
     await page.waitForTimeout(5500);
     await expect(middle(page)).toContainText('عرض التجربة');
-    await expect(page.getByRole('button', { name: 'شغّل الحركة' })).toBeVisible();
   });
 
   test('stays still for people who turn movement off', async ({ page }) => {

@@ -1,6 +1,5 @@
 'use client';
 
-import { Pause, Play } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { domAnimation, LazyMotion, MotionConfig, useInView, useReducedMotion } from 'motion/react';
 import * as m from 'motion/react-m';
@@ -26,7 +25,6 @@ export function Slider({ title, slides }: { title: string; slides: Slide[] }) {
   const row = repeated(slides);
   const count = row.length;
   const [{ active, before }, setMove] = useState({ active: 0, before: 0 });
-  const [playing, setPlaying] = useState(true);
   const [held, setHeld] = useState(false);
   const [touched, setTouched] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
@@ -35,7 +33,7 @@ export function Slider({ title, slides }: { title: string; slides: Slide[] }) {
   const still = useReducedMotion();
 
   const show = (index: number) => setMove((move) => ({ active: ((index % count) + count) % count, before: move.active }));
-  const running = playing && inView && !held && !still && count > 1;
+  const running = inView && !held && !still && count > 1;
 
   useEffect(() => {
     if (!running) return;
@@ -62,15 +60,7 @@ export function Slider({ title, slides }: { title: string; slides: Slide[] }) {
 
   return (
     <section aria-label={title} className="space-y-3 overflow-x-clip">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4">
-        <h2 className="font-heading text-2xl font-bold">{title}</h2>
-        {count > 1 && (
-          <button type="button" onClick={() => setPlaying(!playing)} aria-label={playing ? t('pause') : t('play')}
-            className="grid size-11 place-items-center rounded-full border bg-card motion-reduce:hidden">
-            {playing ? <Pause className="size-4" aria-hidden="true" /> : <Play className="size-4" aria-hidden="true" />}
-          </button>
-        )}
-      </div>
+      <h2 className="mx-auto max-w-6xl px-4 font-heading text-2xl font-bold">{title}</h2>
       <LazyMotion features={domAnimation} strict>
         <MotionConfig reducedMotion="user" transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}>
           <div ref={stage} className="relative isolate touch-pan-y py-4 select-none"
