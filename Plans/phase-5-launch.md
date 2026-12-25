@@ -20,7 +20,7 @@ Measured on 19 December 2026, on a simulated slow phone (slow 4G, processor 4 ti
 - [ ] `npm install`, then fill in `.env.local`: `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, and the three Cloudinary keys
 - [ ] Run `npm run staff` twice: one account for her, one for you
 - [ ] Run `npm run seed` again (it adds only what is missing) and `npm run add-photos`
-- [ ] Vercel: connect the repository, add the same variables, region Frankfurt. Its free plan is for non-commercial use ([technical.md](technical.md), section 3), and Netlify is the fallback
+- [ ] Vercel: connect the repository and add the same variables, with `NEXT_PUBLIC_SITE_URL` set to the site's https address before the first build. Frankfurt is already set in `vercel.json`, and a live build stops by itself if the address is missing or still localhost (`src/lib/launch-check.ts`). Its free plan is for non-commercial use ([technical.md](technical.md), section 3), and Netlify is the fallback
 - [ ] Domain name, then `NEXT_PUBLIC_SITE_URL` and `BETTER_AUTH_URL` with it, and deploy again
 - [ ] One real order from a real phone, and one with 30 dishes
 - [ ] Her yes. Then remove the `X-Robots-Tag: noindex` header in `next.config.ts` and its test in `e2e/browse.spec.ts`

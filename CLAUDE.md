@@ -88,6 +88,11 @@ The `[locale]` folder holds the root layout (`src/app/[locale]/layout.tsx`), whi
 
 `src/lib/security.ts`. A new outside address (a map, a font, a video host) is blocked until it is added there.
 
+### Going live
+
+- `vercel.json` puts the server functions in Frankfurt, next to the database.
+- `next.config.ts` stops the live Vercel build (`VERCEL_ENV=production`) when `NEXT_PUBLIC_SITE_URL` is missing, not https, or still localhost, or when `BETTER_AUTH_URL` is a different address (`src/lib/launch-check.ts`). The address is written into every page at build time, so changing it needs a new build. Local builds, previews and the tests are not checked.
+
 ### The home page
 
 `Plans/HOME_UI.md` says what it does, `Plans/home-ui-build.md` how it was built.

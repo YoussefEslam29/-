@@ -54,7 +54,7 @@ So the site is built to move in an afternoon:
 - Moving means: connect the same repository, copy the environment variables, point the domain.
 - **Get a domain before printing QR cards or sharing the link widely.** A `vercel.app` address cannot move with you.
 
-Put the server functions and the database both in Frankfurt. Vercel's free plan allows one region and starts with one in the USA, so change it in the project settings.
+Put the server functions and the database both in Frankfurt. Vercel's free plan allows one region and starts with one in the USA. `vercel.json` sets Frankfurt (`fra1`), so nothing needs changing in the project settings.
 
 ---
 
