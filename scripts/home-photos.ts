@@ -25,6 +25,17 @@ const jobs: Job[] = [
   { from: 'fb-cored-vegetables-for-mahshi.jpg', to: 'zucchini.jpg', crop: crop(20, 100, 540, 440) },
   { from: 'fb-cored-vegetables-for-mahshi.jpg', to: 'peppers.jpg', crop: crop(640, 130, 440, 360) },
   { from: 'fb-cored-vegetables-for-mahshi.jpg', to: 'potatoes.jpg', crop: crop(510, 310, 350, 290) },
+  // Gifts and biscuits. Some are AI-made; the user chose to show them on dishes (26 December 2026).
+  { from: 'fb-chocolate-names-box.jpg', to: 'names-chocolate.jpg' },
+  { from: 'fb-chocolate-birthday-set-AI.jpg', to: 'names-chocolate-2.jpg', crop: crop(0, 230, 1254, 940) },
+  { from: 'fb-chocolate-flower-card-AI.jpg', to: 'flower-bouquet.jpg', crop: crop(0, 420, 1154, 866) },
+  { from: 'choclete .jpeg', to: 'chocolate-bars.jpg', crop: crop(0, 90, 812, 700) },
+  { from: 'WhatsApp Image 2026-12-13 at 11.23.44 AM (1).jpeg', to: 'chocolate-biscuits.jpg', crop: crop(0, 200, 1024, 768) },
+  { from: 'WhatsApp Image 2026-12-13 at 11.23.44 AM.jpeg', to: 'chocolate-biscuits-2.jpg', crop: crop(85, 0, 1365, 1024) },
+  { from: 'WhatsApp Image 2026-12-13 at 11.23.44 AM (2).jpeg', to: 'chocolate-biscuits-3.jpg' },
+  // Cut out of her poster, without the writing.
+  { from: 'عرض بسكوت شكلاته حبه كامله.jpg', to: 'whole-grain-biscuits.jpg', crop: crop(25, 155, 588, 500) },
+  { from: 'عرض بسكوت شكلاته حبه كامله.jpg', to: 'whole-grain-biscuits-2.jpg', crop: crop(424, 595, 600, 445) },
   // Decoration.
   { from: 'fb-cover-brand.jpg', to: 'decor/welcome.jpg', crop: crop(0, 560, 1536, 464) }, // below the writing, which has spelling mistakes
   { from: 'fb-chocolate-brand-box-AI.jpg', to: 'decor/special.jpg', crop: crop(0, 240, 1269, 952) },

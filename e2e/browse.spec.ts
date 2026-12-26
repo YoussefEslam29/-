@@ -54,7 +54,7 @@ test('home shows only categories that have products', async ({ page }) => {
   const main = page.getByRole('main');
   await expect(main.getByRole('link', { name: 'جاهز على التسوية', exact: true })).toBeVisible();
   await expect(main.getByRole('link', { name: 'شوكولاتة وهدايا', exact: true })).toBeVisible();
-  await expect(main.getByRole('link', { name: 'حلويات', exact: true })).toHaveCount(0);
+  await expect(main.getByRole('link', { name: 'أكل صحي', exact: true })).toHaveCount(0);
 });
 
 test('category to product, with the price and what it is for', async ({ page }) => {

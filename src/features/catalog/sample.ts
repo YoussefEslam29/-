@@ -112,5 +112,9 @@ export const sampleCatalog: Catalog = {
     ]),
     product('flower-bouquet', 'chocolate', 'بوكيه ورد شوكولاتة', 'Chocolate flower bouquet',
       [size('one', 'بوكيه', 'Bouquet')]),
+    product('chocolate-bars', 'chocolate', 'ألواح شوكولاتة', 'Chocolate bars', [size('one', 'لوح', 'Bar')]),
+
+    product('chocolate-biscuits', 'sweets', 'بسكوت بالشوكولاتة', 'Chocolate biscuits', [size('one', 'علبة', 'Box')]),
+    product('whole-grain-biscuits', 'sweets', 'بسكوت حبة كاملة', 'Whole grain biscuits', [size('one', 'علبة', 'Box')]),
   ],
 };
